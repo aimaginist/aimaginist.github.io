@@ -16,7 +16,9 @@
     "db:push": "drizzle-kit push",
     "test:e2e": "playwright test",
     "prepare": "husky",
-    "build:static": "node scripts/build-static.mjs"
+    "build:static": "node scripts/build-static.mjs",
+    "pretypecheck": "velite",
+    "prelint": "velite"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.717.0",

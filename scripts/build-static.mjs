@@ -16,7 +16,7 @@
  *   · the 301 redirect map (a static host cannot issue one) — replaced below
  *     with meta-refresh stubs, which are weaker but keep old URLs alive
  */
-import { cp, mkdir, rename, rm, writeFile, readFile, access } from "node:fs/promises";
+import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
