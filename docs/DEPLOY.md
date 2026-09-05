@@ -1,93 +1,113 @@
 # Deploy
 
-Vercel. The domain `aimaginist.studio` already exists — **do not change DNS from
-here**; the cutover steps below are for whoever owns the registrar.
+**Live at https://www.aimaginist.studio** — GitHub Pages, built from
+`aimaginist/aimaginist.github.io` by `.github/workflows/deploy.yml` on every
+push to `main`. The apex `aimaginist.studio` 301s to `www`.
 
-## 1. Provision
-
-| Service | What for | Variables |
-|---|---|---|
-| Vercel | Hosting | — |
-| Neon (or Supabase) Postgres | Brief storage — the source of truth | `DATABASE_URL` |
-| Cloudflare R2 (or S3) | Brief attachments | `S3_*` |
-| Upstash Redis | Rate limiting the submission endpoint | `UPSTASH_REDIS_REST_*` |
-| Plausible | Analytics | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` |
-| Meta Business | WhatsApp Cloud API notifications | `WHATSAPP_*` — see `WHATSAPP.md` |
-
-Copy `.env.example` into Vercel's environment variables. Everything there is
-listed with a comment explaining what breaks without it. No secret is ever in
-the repo.
-
-## 2. Database
+The previous single-page site is at the `old-site-final` tag:
 
 ```bash
-npm run db:generate   # writes the migration from src/db/schema.ts
-npm run db:push       # applies it
+git checkout old-site-final
 ```
 
-Enable automated backups on day one, and **write down the restore path**. The
-briefs table is the sales pipeline; losing it loses the pipeline (§24).
+---
 
-## 3. Build settings
+## How a deploy happens
 
-Nothing custom. `npm run build` runs Velite first via `prebuild`, then
-`next build`. Node 20+.
+Push to `main`. The workflow runs `npm ci`, generates content with Velite,
+type-checks, lints, then runs `npm run build:static` and publishes `out/`.
+It fails the build if `CNAME` or `.nojekyll` go missing, because losing either
+silently takes the site off the custom domain.
 
-## 4. DNS cutover
+Nothing else is needed. There is no manual step.
 
-1. Confirm the old site's full URL inventory and put every one in the redirect
-   list in `next.config.ts`. **Single hop each** — retrieval agents give up
-   after very few hops (§15.3).
-2. Deploy to a preview URL and walk the redirect list.
-3. Point the apex and `www` at Vercel. Keep `www` → apex as one redirect.
-4. Verify HTTPS, then submit the sitemap in Search Console and Bing Webmaster
-   Tools.
+## What GitHub Pages costs us
 
-## 5. Verify bot access — do this, it is the common silent failure
+Pages serves static files and runs no server, so `scripts/build-static.mjs`
+parks three routes for the duration of the build and restores them afterwards.
+**Nothing is deleted** — the same source still deploys in full to a Node host.
 
-Vercel's bot-mitigation settings can override `robots.txt` intent without
-saying so, and that is the single most common invisible cause of zero AI
-visibility.
+| Parked on Pages | Consequence |
+|---|---|
+| `/start` server action | The brief form cannot submit. `/start` becomes a real page that sends people to WhatsApp, which is where briefs are handled anyway. |
+| `/api/upload` | No file uploads. |
+| `/admin/briefs` | No admin view — there are no submissions to read without the form. |
 
-- Open `https://aimaginist.studio/robots.txt` and confirm GPTBot, ClaudeBot,
-  OAI-SearchBot, Claude-SearchBot and PerplexityBot are allowed.
-- In Vercel → Firewall, confirm no rule is challenging those user agents.
-- A week after launch, check server logs and confirm they are actually
-  arriving. If they are not, something upstream is blocking them.
+Two more things degrade rather than disappear:
 
-## 6. JavaScript-disabled audit
+- **Redirects.** A static host cannot issue a 301. The old-URL map in
+  `next.config.ts` is re-created in `out/` as meta-refresh stubs with a
+  `rel=canonical`. Search engines follow these, but they are weaker than a
+  301 and §15.3 prefers a real single hop. Keep both lists in sync — the
+  config and `REDIRECTS` in the build script.
+- **Image optimisation.** No optimiser on Pages, so `images.unoptimized` is
+  on and everything in `public/media` ships as authored. That is why the
+  media is already sized and compressed at source rather than relying on
+  `next/image` to fix it at request time.
 
-Required by §19, page by page. In DevTools → Settings → Debugger → *Disable
-JavaScript*, then load each of `/`, `/work`, `/work/kuttappan`, `/services`,
-`/services/brand-films`, `/studio`, `/journal`, `/journal/[any]`, `/legal/*`.
+`/work` filtering also moved from the server to `WorkFilter`, which narrows
+the list after mount. With JavaScript off nothing is hidden and the whole
+portfolio shows — the right direction for that failure.
 
-Every headline, price, proof point, FAQ answer and case study body must be
-present. The hero resolves to its static composition; the grade rail and the
-shuttle stop working, which is fine — they are enhancements, not content.
+## Turning the brief form back on
 
-## 7. Lighthouse
+Point any Node host (Vercel is what §16 specifies) at this repo and let it run
+`npm run build`. Everything parked above comes back with no code changes.
+Then set the runtime variables from `.env.example`: `DATABASE_URL`,
+`ADMIN_TOKEN`, the `S3_*` set, the `UPSTASH_*` pair and the `WHATSAPP_*`
+Cloud API values. Run `npm run db:push` once. Then move the DNS.
 
-Target ≥ 90 mobile on all four categories, **measured with the hero animation
-in place**, not disabled.
+## Build-time variables
 
-Record the run conditions so the number is reproducible:
+Public values only — `NEXT_PUBLIC_*` is compiled into the client bundle. Set
+in **Settings → Secrets and variables → Actions → Variables**:
+
+| Variable | Set to | Without it |
+|---|---|---|
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `919043336796` | Every CTA falls back to `/start` and says the number is pending |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.aimaginist.studio` | Canonicals, sitemap and schema point at the wrong origin |
+| `NEXT_PUBLIC_RESPONSE_HOURS` | e.g. `replies Mon–Sat, IST` | The helper line omits hours |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | `www.aimaginist.studio` | No analytics script is loaded at all |
+
+## Verify bot access — the common silent failure
+
+Pages does not have Vercel's bot mitigation, so `robots.txt` is served as
+written. Still worth confirming after any host change:
+
+- Open `/robots.txt` and check GPTBot, ClaudeBot, OAI-SearchBot,
+  Claude-SearchBot and PerplexityBot are allowed.
+- A week after launch, confirm from logs that they are actually arriving.
+  GitHub Pages gives no server logs, which is a real limitation of this host —
+  Search Console and Bing Webmaster Tools are the only visibility you get.
+
+## JavaScript-disabled audit
+
+Required by §19, page by page. DevTools → Settings → Debugger → *Disable
+JavaScript*, then load `/`, `/work`, `/work/kuttappan`, `/services`,
+`/services/brand-films`, `/studio`, `/journal`, a journal post, and `/legal/*`.
+
+Every headline, proof point, FAQ answer and case study body must be present.
+The hero resolves to its static composition; the grade rail, the shuttle and
+the work filter stop working, which is fine — they are enhancements.
+
+## Lighthouse
+
+Target ≥ 90 mobile on all four, **measured with the hero animation in place**.
+Record the conditions so the number is reproducible:
 
 ```
-Device: Moto G Power (or Lighthouse "Mobile" preset)
+Device:  Lighthouse "Mobile" preset
 Network: Slow 4G throttling
-Chrome: <version>
-URL: https://aimaginist.studio/ (production, not preview)
-Runs: 3, median reported
+URL:     https://www.aimaginist.studio/ (live, not local)
+Runs:    3, median reported
 ```
 
-LCP is the hero poster image, never the video and never the animation. If LCP
-regresses, check that `hero-poster.jpg` still has `priority` and that the video
-still has `preload="none"`.
+LCP is the hero poster. If it regresses, check `hero-poster.jpg` still has
+`priority` and the video still has `preload="none"`.
 
-## 8. After launch
+## After launch
 
-- Search Console and Bing Webmaster Tools connected.
-- Plausible showing the referrer breakdown (§15.8) — segment `chatgpt.com`,
+- Search Console and Bing Webmaster Tools connected, sitemap submitted.
+- Plausible showing referrers (§15.8) — segment `chatgpt.com`,
   `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`.
 - Run the twenty prompt-panel questions in `SEO.md` and record the baseline.
-- Confirm `/admin/briefs?token=…` loads and a test brief lands in the database.

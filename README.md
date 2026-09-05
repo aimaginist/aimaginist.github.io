@@ -1,5 +1,7 @@
 # AImaginist Studio
 
+**Live at [www.aimaginist.studio](https://www.aimaginist.studio)** — deployed to GitHub Pages on every push to `main`.
+
 The studio site. Next.js 16 (App Router), TypeScript strict, Tailwind v4, Velite
 for content, Drizzle + Postgres for briefs.
 
@@ -18,6 +20,7 @@ server is running, run `npm run content:watch` in a second terminal.
 |---|---|
 | `npm run dev` | Velite, then Next dev |
 | `npm run build` | Velite (clean), then production build |
+| `npm run build:static` | Static export to `out/` for GitHub Pages |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier |
