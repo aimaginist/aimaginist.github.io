@@ -1,0 +1,127 @@
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   02 · THE CUTTING ROOM
+   Wonder Studios' register — light ground, full-bleed plate, huge
+   quiet type — plus the two things it does not have: a jog wheel
+   that shuttles the plate, and our six named grades applied to it
+   live. The grade library stops being a caption and becomes the UI.
+   ═══════════════════════════════════════════════════════════════ */
+(function(){
+const vid=document.getElementById('d2vid');
+const plate=document.querySelector('#d2 .plate');
+const track=document.getElementById('d2track'), head=document.getElementById('d2head');
+const bars=document.getElementById('d2bars'), rail=document.getElementById('d2rail');
+const tcA=document.getElementById('d2tcA'), tcB=document.getElementById('d2tcB');
+const hint=document.getElementById('d2hint'), stage=document.getElementById('d2');
+const lines=[...document.querySelectorAll('#d2 h1 .ln i')];
+const sub=document.querySelector('#d2 .sub'), cta=document.querySelector('#d2 .cta');
+const waline=document.querySelector('#d2 .waline'), nav=document.querySelector('#d2 .nav');
+
+/* the six named grades — the real colour system, not a swatch caption */
+const GRADES=[
+ {n:'Thottumkara Daylight', s:'#E8D9B4', f:'saturate(1.04) contrast(1.07) brightness(1.05)', t:'rgba(255,244,214,.10)'},
+ {n:'Backwater Gold',       s:'#C79A3E', f:'saturate(1.16) contrast(1.10) brightness(1.02)', t:'rgba(0,116,124,.20)'},
+ {n:'Golden Monsoon',       s:'#A88B5C', f:'saturate(.84) contrast(.95) brightness(1.07)',  t:'rgba(160,148,116,.22)'},
+ {n:'Naadan Gold',          s:'#D89B33', f:'saturate(1.30) contrast(1.12) brightness(1.02)', t:'rgba(226,146,42,.20)'},
+ {n:'Thottumkara Dusk',     s:'#7B5C7A', f:'saturate(.92) contrast(1.16) brightness(.92)',  t:'rgba(126,72,148,.26)'},
+ {n:'Night Interior',       s:'#2E3E52', f:'saturate(.66) contrast(1.26) brightness(.62)',  t:'rgba(28,62,116,.34)'},
+];
+let grade=3, dur=6, dragging=false, built=false, tint;
+
+function tc(sec){
+  const f=Math.floor((sec%1)*24), s=Math.floor(sec)%60, m=Math.floor(sec/60)%60, h=Math.floor(sec/3600);
+  const p=n=>String(n).padStart(2,'0');
+  return `${p(h)}:${p(m)}:${p(s)}:${p(f)}`;
+}
+function applyGrade(i){
+  grade=i;
+  vid.style.filter=GRADES[i].f;
+  tint.style.background=GRADES[i].t;
+  [...rail.querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+}
+function seek(clientX){
+  const r=track.getBoundingClientRect();
+  const p=clamp((clientX-r.left)/r.width,0,1);
+  if(vid.duration) vid.currentTime=p*vid.duration;
+  head.style.left=(p*100)+'%';
+  tcA.textContent=tc(p*(vid.duration||dur));
+}
+function build(){
+  if(built) return; built=true;
+  vid.src=A.loopRun;
+  tint=document.createElement('div');
+  tint.style.cssText='position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;z-index:1;transition:background .85s cubic-bezier(.16,1,.3,1)';
+  plate.appendChild(tint);
+
+  GRADES.forEach((g,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.setAttribute('aria-pressed','false');
+    b.innerHTML=`<span class="dot" style="background:${g.s}"></span><span class="nm">${g.n}</span>`;
+    b.addEventListener('click',()=>applyGrade(i));
+    rail.appendChild(b);
+  });
+  /* the strip is a real film strip: one tick a frame, a taller tick a second */
+  const F=144; let h='';
+  for(let i=0;i<F;i++) h+=`<i style="height:${i%24===0?'26px':'12px'}"></i>`;
+  bars.innerHTML=h;
+
+  const down=e=>{ if(e.target.closest('button,a')) return;
+    dragging=true; vid.pause(); hint.style.opacity=0;
+    track.setPointerCapture?.(0); seek(e.clientX); };
+  const move=e=>{ if(dragging) seek(e.clientX); };
+  const up  =()=>{ if(!dragging) return; dragging=false; vid.play().catch(()=>{}); };
+  track.addEventListener('pointerdown',down);
+  stage.addEventListener('pointerdown',down);
+  addEventListener('pointermove',move);
+  addEventListener('pointerup',up); addEventListener('pointercancel',up);
+
+  vid.addEventListener('loadedmetadata',()=>{ dur=vid.duration; tcB.textContent=tc(dur); });
+  applyGrade(grade);
+}
+
+let intro=0;
+DIR[2]={
+  name:'02 · The Cutting Room',
+  init(){ build(); },
+  play(){
+    intro=0;
+    lines.forEach(l=>{ l.style.transition='none'; l.style.transform='translateY(105%)'; });
+    [sub,cta,waline,nav,rail].forEach(el=>{ el.style.transition='none'; el.style.opacity=0; });
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      lines.forEach((l,i)=>{ l.style.transition=`transform .95s cubic-bezier(.16,1,.3,1) ${.18+i*.09}s`;
+        l.style.transform='none'; });
+      [[sub,.62],[cta,.78],[waline,.9],[nav,.1],[rail,.86]].forEach(([el,d])=>{
+        el.style.transition=`opacity .8s ease ${d}s`; el.style.opacity=1; });
+    }));
+    hint.style.opacity='';
+    vid.currentTime=0; vid.play().catch(()=>{});
+  },
+  still(){
+    lines.forEach(l=>{ l.style.transition='none'; l.style.transform='none'; });
+    [sub,cta,waline,nav,rail].forEach(el=>{ el.style.transition='none'; el.style.opacity=1; });
+    vid.pause(); vid.currentTime=1.2; hint.style.opacity=0;
+  },
+  frame(){
+    if(!dragging && !vid.paused && vid.duration){
+      const p=vid.currentTime/vid.duration;
+      head.style.left=(p*100)+'%';
+      tcA.textContent=tc(vid.currentTime);
+    }
+  },
+  stop(){ vid.pause(); }
+};
+
+SPEC[2]={
+  title:'02 · The Cutting Room',
+  line:'Your reference’s register — but with the studio’s own colour system wired into the interface.',
+  why:'Wonder Studios is a beautiful, safe, <i>generic</i> luxury-AI look: a video and a big light headline. It is the fastest of the five to ship and the least ownable. The grade rail is what makes it ours — six named grades is the strongest raw material in the brand, and here a buyer can feel them on our own footage instead of reading their names in a caption.',
+  pal:[['#FBFAF7','Paper'],['#151310','Ink'],['#B8A794','Taupe'],['#E8D9B4','Daylight'],['#C79A3E','Backwater'],['#D89B33','Naadan'],['#7B5C7A','Dusk'],['#2E3E52','Night int.']],
+  type:'<b>Funnel Display 300</b> at 96px, tracking −0.035em — the light-weight geometric sans your reference uses, but set larger and tighter. <b>Funnel Sans</b> for body, <b>JetBrains Mono</b> at 9.5px / 0.19em for every label, nav item and timecode. Nothing on this page is set in a face that has to shout.',
+  tech:'A 175 KB h.264 loop, scrubbed by pointer drag (a jog wheel — drag anywhere, not just the strip). Grades are CSS <code>filter</code> plus a soft-light tint layer, so switching is free and animatable. Headline lines rise out of <code>overflow:hidden</code> masks. Lenis would carry the scroll in the real build.',
+  notes:['Lowest build risk, fastest to ship, best mobile behaviour of the five.',
+    'Video-forward means the §19 rules bite hardest here: poster frame first, never block first paint, <code>preload="none"</code> below the fold.',
+    'Closest to your reference — which is the argument for it and the argument against it. It will not be mistaken for anyone else <i>only</i> because of the grade rail.',
+    'The strip is a real film strip: one tick per frame, a tall tick per second. No invented waveform data.']
+};
+})();
+</script>

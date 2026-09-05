@@ -1,0 +1,139 @@
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   03 · CANON
+   The hero is the studio's own rig. Construction geometry draws
+   itself, the head-unit ruler snaps, and only then does the
+   finished frame arrive inside its own canon. The animation is the
+   §2 argument: not "we can generate", but "we can hold it".
+   ═══════════════════════════════════════════════════════════════ */
+(function(){
+const svg=document.getElementById('d3svg'), gate=document.querySelector('#d3 .gate');
+const img=document.getElementById('d3img'), scan=document.getElementById('d3scan');
+const ruler=document.getElementById('d3ruler'), strip=document.getElementById('d3strip');
+const tcEl=document.getElementById('d3tc');
+const rHU=document.getElementById('r-hu'), rGR=document.getElementById('r-gr');
+const rLK=document.getElementById('r-lk'), rEP=document.getElementById('r-ep');
+const side=document.querySelector('#d3 .side');
+const GRADE_NAMES=['Thottumkara Daylight','Backwater Gold','Golden Monsoon','Naadan Gold','Thottumkara Dusk','Night Interior'];
+const GRADE_SW=['#E8D9B4','#C79A3E','#A88B5C','#D89B33','#7B5C7A','#2E3E52'];
+
+/* the construction: a character drawn out of its own canon */
+const GEO=[
+  ['line',{x1:200,y1:14,x2:200,y2:292},'axis'],                    /* centre axis */
+  ['rect',{x:146,y:30,width:108,height:250},'bbox'],               /* action safe */
+  ['circle',{cx:200,cy:58,r:27},'head'],                           /* head unit 1 */
+  ['line',{x1:120,y1:31,x2:280,y2:31},'hu'],
+  ['line',{x1:120,y1:85,x2:280,y2:85},'hu'],
+  ['line',{x1:120,y1:139,x2:280,y2:139},'hu'],
+  ['line',{x1:120,y1:193,x2:280,y2:193},'hu'],
+  ['line',{x1:120,y1:247,x2:280,y2:247},'hu'],
+  ['line',{x1:158,y1:100,x2:242,y2:100},'shoulder'],
+  ['line',{x1:170,y1:160,x2:230,y2:160},'hip'],
+  ['path',{d:'M200,85 L172,152 M200,85 L228,152'},'limb'],
+  ['path',{d:'M172,152 L164,232 M228,152 L236,232'},'limb'],
+  ['path',{d:'M120,58 A 96 96 0 0 1 280 58'},'fov'],
+  ['path',{d:'M186,52 h28 M200,44 v18'},'cross'],
+];
+const STROKE={axis:'rgba(79,212,227,.5)',bbox:'rgba(224,163,60,.55)',head:'#4FD4E3',
+  hu:'rgba(79,212,227,.32)',shoulder:'rgba(79,212,227,.45)',hip:'rgba(79,212,227,.45)',
+  limb:'#4FD4E3',fov:'rgba(224,163,60,.45)',cross:'#E0A33C'};
+let els=[], lens=[], built=false, huTicks=[], done=false;
+
+function build(){
+  if(built) return; built=true;
+  const NS='http://www.w3.org/2000/svg';
+  GEO.forEach(([tag,attrs,cls])=>{
+    const e=document.createElementNS(NS,tag);
+    for(const k in attrs) e.setAttribute(k,attrs[k]);
+    e.setAttribute('fill','none');
+    e.setAttribute('stroke',STROKE[cls]);
+    e.setAttribute('stroke-width',cls==='hu'||cls==='axis'?'.8':'1.3');
+    e.setAttribute('vector-effect','non-scaling-stroke');
+    if(cls==='hu') e.setAttribute('stroke-dasharray','');
+    svg.appendChild(e);
+    const L=e.getTotalLength?e.getTotalLength():100;
+    els.push(e); lens.push(L||100);
+  });
+  /* head-unit ruler: 7 units, the ones that carry the lock are marked */
+  for(let i=0;i<7;i++){
+    const d=document.createElement('div');
+    d.className='hu'+(i===0||i===6?' mark':'');
+    d.textContent=(i===0?'0':i)+(i===0?' HU':'');
+    ruler.appendChild(d); huTicks.push(d);
+  }
+  strip.innerHTML=GRADE_SW.map(c=>`<i style="background:${c}"></i>`).join('');
+}
+function setDraw(p){                       /* p 0..1 across the whole rig */
+  els.forEach((e,i)=>{
+    const t=clamp((p-(i/els.length)*0.55)/0.45,0,1), k=E.out3(t);
+    e.style.strokeDasharray=lens[i];
+    e.style.strokeDashoffset=lens[i]*(1-k);
+  });
+}
+function tcNow(t){
+  const f=Math.floor((t*24)%24), s=Math.floor(t)%60, m=Math.floor(t/60)%60;
+  const p=n=>String(n).padStart(2,'0');
+  return `01:${p(m)}:${p(s)}:${p(f)}`;
+}
+
+DIR[3]={
+  name:'03 · Canon',
+  init(){ build(); },
+  play(){
+    done=false;
+    setDraw(0); img.classList.remove('on');
+    svg.style.opacity=1; scan.style.opacity=0;
+    huTicks.forEach(d=>d.classList.remove('on'));
+    side.style.opacity=0; side.style.transform='translateY(14px)';
+  },
+  still(){
+    done=true; setDraw(1); img.classList.add('on');
+    svg.style.opacity=.62; scan.style.opacity=0;
+    huTicks.forEach(d=>d.classList.add('on'));
+    side.style.opacity=1; side.style.transform='none';
+    rHU.textContent='6.75'; rGR.textContent='Naadan Gold';
+    rLK.textContent='LOCKED'; rLK.style.color='#E0A33C'; rEP.textContent='40+';
+    tcEl.textContent='01:04:12:00';
+  },
+  frame(t){
+    tcEl.textContent=tcNow(t+252);
+    if(done) return;
+    /* 0.0–2.4  the canon draws itself */
+    setDraw(clamp(t/2.4,0,1));
+    /* 1.4–2.6  the head-unit ruler snaps in from the top */
+    huTicks.forEach((d,i)=>d.classList.toggle('on', t>1.4+i*0.09));
+    /* 0.25 the argument is on screen almost immediately */
+    const s=E.out4(clamp((t-.25)/.8,0,1));
+    side.style.opacity=s; side.style.transform=`translateY(${(1-s)*14}px)`;
+    /* 2.4–3.2 the gate scans */
+    if(t>2.4&&t<3.4){ scan.style.opacity=1;
+      scan.style.transform=`translateY(${clamp((t-2.4)/1,0,1)*gate.clientHeight}px)`; }
+    else scan.style.opacity=0;
+    /* 2.9  the finished frame arrives inside its own canon */
+    if(t>2.9){ img.classList.add('on'); svg.style.opacity=lerp(1,.62,E.out3(clamp((t-3.1)/1.2,0,1))); }
+    /* readouts */
+    const c=clamp((t-2.6)/1.4,0,1);
+    rHU.textContent=(E.out3(c)*6.75).toFixed(2);
+    rEP.textContent=c<1?String(Math.floor(E.out3(c)*40)).padStart(2,'0'):'40+';
+    rGR.textContent = t<3.6 ? GRADE_NAMES[Math.floor(t*7)%6] : 'Naadan Gold';
+    if(t>3.9){ rLK.textContent='LOCKED'; rLK.style.color='#E0A33C'; }
+    else { rLK.textContent='CHECKING'; rLK.style.color=''; }
+    if(t>5.4) done=true;
+  },
+  stop(){}
+};
+
+SPEC[3]={
+  title:'03 · Canon',
+  line:'The site as the studio’s own instrument. The hero shows the character being held, not generated.',
+  why:'This is the only one of the five that argues <b>§2</b> — the commercial position — rather than <b>§1</b>, the belief. It answers "will it look AI?" and "can it stay consistent?" before the visitor has finished the headline, which per §6 is where the deal is actually lost. Strongest with agency, production-house and technical buyers; coldest with a brand lead who wants to feel something.',
+  pal:[['#06080A','Void'],['#0C1114','Panel'],['#4FD4E3','Cyan / machine'],['#E0A33C','Gold / hand'],['#DDE7E9','Ink'],['#5E7176','Dim']],
+  type:'<b>Space Grotesk 500</b> for the headline — a grotesque with just enough engineering in it. <b>JetBrains Mono</b> carries every readout, label and bar; digits are <code>tabular-nums</code> so counters do not jitter as they run.',
+  tech:'Inline SVG geometry drawn with <code>stroke-dashoffset</code>, staggered along the element list. The ruler is DOM, the scan is a translated gradient, the counters are eased text. Roughly 9 KB and no raster except the frame itself.',
+  notes:['The gold/cyan split is the existing brand meaning kept literally: gold is the hand, cyan is the machine, and the frame is where they meet.',
+    'Readout values are <b>placeholders</b> — head-unit figure and episode count need your confirmed numbers before this ships (§7, §21.10).',
+    'Risk: an instrument panel can read as cold or as a tools company. §8 says AI is the pipeline, not the pitch — this direction walks closest to that line.',
+    'It is the easiest of the five to keep accessible: everything is text and SVG, nothing is carried by an image.']
+};
+})();
+</script>

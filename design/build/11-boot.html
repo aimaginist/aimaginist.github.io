@@ -1,0 +1,21 @@
+<script>
+/* ── boot ─────────────────────────────────────────────────────
+   Prototype only: WhatsApp CTAs show the exact click-to-chat URL
+   the real build will emit, rather than opening a dead link. The
+   number and prefill live in one config constant per §10.        */
+const WA_NUMBER='TODO_WHATSAPP_NUMBER';
+const WA_TEXT={ hero:'Hi AImaginist — I saw your site and I’d like to talk about a project.' };
+$$('[data-wa]').forEach(a=>{
+  const url=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(WA_TEXT[a.dataset.wa]||'')}`;
+  a.title=url;
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const old=a.textContent; a.textContent='Number still TODO — §21.1';
+    setTimeout(()=>a.textContent=old,1600);
+  });
+});
+$$('#stageWrap a[href="#"]:not([data-wa])').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+REDUCED.addEventListener?.('change',e=>{ forceStill=e.matches; if(active){ $('#rm').setAttribute('aria-pressed',String(forceStill)); forceStill?active.still():active.play(); } });
+const start=location.hash.slice(1);
+if(['1','2','3','4','5'].includes(start)) openStage(start);
+</script>

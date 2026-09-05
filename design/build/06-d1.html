@@ -1,0 +1,192 @@
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   01 · THE TELLING
+   One polyline of 720 points. Seven era-shapes, each a function of
+   u∈[0,1]. The morph is *staggered along u*, so the change travels
+   down the line instead of cross-fading — that is what makes it
+   read as one stroke becoming the next medium rather than two
+   drawings dissolving. Nothing here is a video; it is ~14 KB of JS.
+   ═══════════════════════════════════════════════════════════════ */
+(function(){
+const N=720, BW=1000, BH=560;
+const cv=document.getElementById('c1'); let ctx, W=0, H=0, DPR=1;
+const noise=new Float32Array(N*2); for(let i=0;i<N*2;i++) noise[i]=Math.random()*2-1;
+
+/* ── the seven media, as one function each ─────────────────── */
+const ERAS=[
+ { /* 0 · ochre stroke on rock — a hand, unsteady, drawing an animal's back */
+   name:'40,000 BCE · Ochre on rock', word:'The', closed:false, col:'#C0782A', w:10, jit:5.5, glow:0,
+   f:u=>[60+u*880, 300-152*Math.sin(u*Math.PI)-42*Math.sin(u*Math.PI*3)+16*Math.sin(u*Math.PI*7)],
+   type:'font-family:"Fraunces",serif;font-weight:900;font-size:clamp(28px,4.6vw,66px);line-height:1;letter-spacing:.4em;text-indent:.4em;text-transform:uppercase;color:#8E5216;font-variation-settings:"SOFT" 100,"WONK" 1' },
+ { /* 1 · stylus groove on an ola palm-leaf manuscript — boustrophedon */
+   name:'9th century · Stylus on palm leaf', word:'story', closed:false, col:'#4B3418', w:2.4, jit:.9, glow:0,
+   f:u=>{const R=4,s=u*R,r=Math.floor(Math.min(s,R-1e-4)),k=s-r,xx=r%2?1-k:k;
+     return [95+xx*810, 176+r*66+4.2*Math.sin(k*Math.PI*46)];},
+   type:'font-family:"Fraunces",serif;font-weight:300;font-style:italic;font-size:clamp(26px,4vw,58px);line-height:1;letter-spacing:.01em;color:#3A2A14;font-variation-settings:"SOFT" 0,"WONK" 0' },
+ { /* 2 · chuvarchithram — the contour swells and fills with pigment */
+   name:'16th century · Chuvarchithram, temple wall', word:'is', closed:true, col:'#93361F', w:13, jit:1.6, glow:0,
+   f:u=>{const a=u*Math.PI*2, r=126+38*Math.sin(a*6)+15*Math.sin(a*12)+7*Math.cos(a*18);
+     return [500+r*Math.cos(a)*1.28, 276+r*Math.sin(a)*1.12];},
+   type:'font-family:"Fraunces",serif;font-weight:700;font-size:clamp(28px,4.4vw,60px);line-height:1;letter-spacing:.16em;text-indent:.16em;text-transform:uppercase;color:#7E2D1A;font-variation-settings:"SOFT" 60,"WONK" 1' },
+ { /* 3 · the line straightens and repeats into a 35mm sprocket edge */
+   name:'1895 · 35mm, twenty-four a second', word:'the', closed:false, col:'#17120C', w:4.4, jit:.25, glow:0,
+   f:u=>[60+u*880, 282+38*Math.tanh(Math.sin(u*Math.PI*2*13)*7)],
+   type:'font-family:"JetBrains Mono",monospace;font-weight:500;font-size:clamp(20px,3vw,44px);line-height:1;letter-spacing:.44em;text-indent:.44em;text-transform:uppercase;color:#17120C' },
+ { /* 4 · broadcast raster, blooming */
+   name:'1959 · Broadcast raster', word:'constant', closed:false, col:'#26355E', w:1.7, jit:.7, glow:7,
+   f:u=>{const R=17,s=u*R,r=Math.floor(Math.min(s,R-1e-4)),k=s-r,xx=r%2?1-k:k;
+     return [72+xx*856, 118+r*20.5];},
+   type:'font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(26px,4.2vw,60px);line-height:1;font-variation-settings:"wdth" 64;letter-spacing:-.005em;text-transform:uppercase;color:#26355E' },
+ { /* 5 · it closes into a vertical frame */
+   name:'2010 · The vertical frame', word:'The medium is the variable', closed:true, col:'#17120C', w:3.2, jit:.15, glow:0,
+   f:u=>{const a=u*Math.PI*2, n=2/6;
+     return [500+104*Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),n),
+             282+182*Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),n)];},
+   type:'font-family:"Funnel Sans",system-ui,sans-serif;font-weight:500;font-size:clamp(14px,1.6vw,21px);line-height:1;letter-spacing:.01em;color:#2A2013' },
+ { /* 6 · and our work plays inside the frame the line just drew */
+   name:'Now · AImaginist Studio', word:'', closed:true, col:'#17120C', w:3.2, jit:.1, glow:0,
+   f:u=>{const a=u*Math.PI*2, n=2/8;
+     return [516+320*Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),n),
+             150+134*Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),n)];},
+   type:'' },
+];
+const HOLD=[0.78,0.62,0.68,0.60,0.60,0.66,99], STEP=0.78;  /* ≈9s total, per §11 */
+const CUE=[]; { let t=0; for(let i=0;i<7;i++){ CUE.push(t); t+=HOLD[i]+STEP; } }
+
+const shapes=ERAS.map(e=>{const a=new Float32Array(N*2);
+  for(let i=0;i<N;i++){const p=e.f(i/(N-1)); a[i*2]=p[0]; a[i*2+1]=p[1];} return a;});
+
+const heroImg=new Image(); heroImg.src=A.kuttappan;
+const frag=document.getElementById('d1frag'), eraEl=document.getElementById('d1era');
+const ledger=[...document.querySelectorAll('#d1ledger b')];
+const h1=document.querySelector('#d1 h1'), sub=document.querySelector('#d1 .sub'), cta=document.querySelector('#d1 .cta');
+const pts=new Float32Array(N*2);
+let ro=null, curEra=-1, done=false;
+
+function size(){
+  DPR=Math.min(devicePixelRatio||1,2);
+  W=cv.clientWidth; H=cv.clientHeight;
+  cv.width=W*DPR; cv.height=H*DPR;
+  ctx=cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+/* fit the 1000×560 design box into the viewport, biased up so the
+   headline at the bottom never fights the drawing */
+function map(x,y){
+  const s=Math.min(W/BW,H/BH)*0.86;
+  return [(W-BW*s)/2+x*s, (H-BH*s)/2-H*0.07+y*s];
+}
+function ease(t){ return E.inout4(clamp(t,0,1)); }
+
+function build(time){
+  let i=0; while(i<6 && time>=CUE[i+1]) i++;
+  const a=shapes[i], b=shapes[Math.min(i+1,6)], EA=ERAS[i], EB=ERAS[Math.min(i+1,6)];
+  const local=(time-CUE[i]-HOLD[i])/STEP;                 /* hold, then travel */
+  const raw=clamp(local,0,1);
+  /* stagger the morph along the line — the change *travels* */
+  const g=(u)=>ease((raw-u*0.34)/0.66);
+  const mix=raw<=0?0:raw>=1?1:ease(raw);
+  const jit=lerp(EA.jit,EB.jit,mix), drift=EA.jit>3?Math.sin(time*1.7)*0.5:0;
+  for(let k=0;k<N;k++){
+    const u=k/(N-1), t=g(u);
+    let x=lerp(a[k*2],b[k*2],t), y=lerp(a[k*2+1],b[k*2+1],t);
+    x+=noise[k*2]*jit+drift; y+=noise[k*2+1]*jit;
+    const m=map(x,y); pts[k*2]=m[0]; pts[k*2+1]=m[1];
+  }
+  return {i,mix,EA,EB,raw};
+}
+
+function stroke(s,time){
+  const {i,mix,EA,EB,raw}=s;
+  ctx.clearRect(0,0,W,H);
+  const closed=(raw<.5?EA.closed:EB.closed);
+  const sc=Math.min(W/BW,H/BH)*0.86;
+
+  ctx.beginPath(); ctx.moveTo(pts[0],pts[1]);
+  for(let k=1;k<N;k++) ctx.lineTo(pts[k*2],pts[k*2+1]);
+  if(closed) ctx.closePath();
+
+  /* era 6: the work plays inside the frame the line just drew.
+     era 6 has no successor, so its reveal runs on its own clock. */
+  const rev = i>=6 ? clamp((time-CUE[6])/1.25,0,1) : 0;
+  if(rev>0.02 && heroImg.complete){
+    ctx.save(); ctx.clip();
+    let xs=Infinity,xe=-Infinity,ys=Infinity,ye=-Infinity;
+    for(let k=0;k<N;k++){const x=pts[k*2],y=pts[k*2+1];
+      if(x<xs)xs=x; if(x>xe)xe=x; if(y<ys)ys=y; if(y>ye)ye=y;}
+    const bw=xe-xs, bh=ye-ys, ir=heroImg.width/heroImg.height, br=bw/bh;
+    let dw=bw,dh=bh; if(ir>br) dw=bh*ir; else dh=bw/ir;
+    ctx.globalAlpha=E.out3(rev);
+    ctx.drawImage(heroImg, xs+(bw-dw)/2, ys+(bh-dh)/2, dw, dh);
+    ctx.globalAlpha=1; ctx.restore();
+    ctx.beginPath(); ctx.moveTo(pts[0],pts[1]);
+    for(let k=1;k<N;k++) ctx.lineTo(pts[k*2],pts[k*2+1]);
+    ctx.closePath();
+  }
+
+  ctx.lineJoin=ctx.lineCap='round';
+  ctx.lineWidth=Math.max(1,lerp(EA.w,EB.w,mix)*sc);
+  ctx.strokeStyle=raw<.5?EA.col:EB.col;
+  const gl=lerp(EA.glow,EB.glow,mix);
+  if(gl>0.4){ ctx.shadowColor=EB.col; ctx.shadowBlur=gl; }
+  ctx.stroke();
+  ctx.shadowBlur=0;
+}
+
+function chrome(s,time){
+  const {i,raw}=s, shown=raw>0.82?Math.min(i+1,6):i;
+  if(shown!==curEra){
+    curEra=shown;
+    eraEl.textContent=ERAS[shown].name;
+    ledger.forEach((b,k)=>b.classList.toggle('on',k<=shown));
+    const w=ERAS[shown].word;
+    frag.innerHTML='';
+    if(w){ const sp=document.createElement('span');
+      sp.style.cssText=ERAS[shown].type; sp.textContent=w; frag.appendChild(sp); }
+  }
+  /* the fragment breathes with each transition, then hands over to the real h1 */
+  const vis = 1-Math.sin(clamp(raw,0,1)*Math.PI)*1.25;
+  frag.style.opacity = i>=6 ? '0' : String(clamp(vis,0,1));
+  frag.style.filter  = `blur(${clamp(1-vis,0,1)*3.5}px)`;
+  const land=clamp((time-CUE[6]-0.15)/0.9,0,1), e=E.out4(land);
+  h1.style.opacity=e; h1.style.transform=`translateY(${(1-e)*16}px)`;
+  sub.style.opacity=clamp((land-.25)/.6,0,1);
+  cta.style.opacity=clamp((land-.45)/.5,0,1);
+  cta.style.transform=`translateY(${(1-clamp((land-.45)/.5,0,1))*10}px)`;
+  if(land>=1) done=true;
+}
+
+DIR[1]={
+  name:'01 · The Telling',
+  init(){ size(); ro=new ResizeObserver(()=>{size(); if(done) DIR[1].still();}); ro.observe(cv); },
+  play(){ done=false; curEra=-1; [h1,sub,cta].forEach(el=>el.style.opacity=0); frag.style.opacity=0; },
+  still(){ /* reduced motion: the settled composition, complete, no motion */
+    done=true; curEra=-1; size();
+    const end=CUE[6]+2;
+    const s=build(end); stroke(s,end); chrome(s,end);
+    [h1,sub,cta].forEach(el=>{el.style.opacity=1; el.style.transform='none';});
+    frag.style.opacity=0;
+  },
+  frame(t){
+    if(forceStill) return;                 /* still() already painted the end */
+    if(done && t>CUE[6]+2.2) return;       /* settled — stop repainting */
+    const time=Math.min(t,CUE[6]+2.2);
+    const s=build(time); stroke(s,time); chrome(s,time);
+  },
+  stop(){}
+};
+
+SPEC[1]={
+  title:'01 · The Telling',
+  line:'One unbroken stroke, forty thousand years long — the brief’s own §11 concept, built rather than described.',
+  why:'It <b>delivers information</b> rather than decorating: a visitor who watches it can tell you we make films and that we think of ourselves as part of a long line of tellers. The last era is not an abstraction — the frame the line draws fills with our actual work, which is the claim-then-proof rule made visual.',
+  pal:[['#C4B69C','Rock'],['#C0782A','Ochre'],['#93361F','Laterite'],['#243154','Indigo'],['#4A6234','Leaf'],['#17120C','Lampblack']],
+  type:'<b>Fraunces</b> as the display face — a variable serif with SOFT and WONK axes, so the same family can read hand-cut on rock and cleanly set at the end. <b>JetBrains Mono</b> for era labels and the ledger. The era-lettering fragment is real DOM text restyled per era, never an image.',
+  tech:'Canvas 2D. 720 points, seven shape functions, morphed with a stagger along the line so the change travels rather than cross-fades. Deterministic per-point noise gives each medium its own hand. Grain is one generated 180px tile. <b>No video, no GSAP, ~14 KB.</b>',
+  notes:['Runs in about 9s; scrolling or any interaction resolves it to the end state immediately.',
+    'The <code>&lt;h1&gt;</code> is real text in the DOM from first paint and carries the positioning sentence — the canvas is decorative and <code>aria-hidden</code>.',
+    'LCP is the static composition, never the animation.',
+    'Highest concept risk of the five: if the line is not read as <i>one</i> line, the idea collapses. Needs the most tuning time.',
+    'Mural-pigment ground is the least fashionable of the five and the most ownable.']
+};
+})();
+</script>

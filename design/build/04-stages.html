@@ -1,0 +1,174 @@
+<div id="stageWrap" aria-hidden="true">
+
+  <!-- ══ HUD (shared) ══════════════════════════════════════════ -->
+  <div class="hud">
+    <div class="grp">
+      <button class="hbtn" id="back"><span class="w">← Contact sheet</span><span class="n">←</span></button>
+      <span class="hlabel" id="stageName">—</span>
+    </div>
+    <div class="grp">
+      <button class="hbtn" id="replay">Replay</button>
+      <button class="hbtn" id="rm" aria-pressed="false" title="Preview the prefers-reduced-motion state"><span class="w">Reduced motion</span><span class="n">Still</span></button>
+      <button class="hbtn" id="specBtn"><span class="w">Rationale</span><span class="n">Why</span></button>
+    </div>
+  </div>
+
+  <!-- ══ 01 · THE TELLING ══════════════════════════════════════ -->
+  <section class="stage" id="d1">
+    <canvas id="c1"></canvas>
+    <div class="vig"></div>
+    <div class="eraname" id="d1era">40,000 BCE · Ochre on rock</div>
+    <div class="frag" id="d1frag" aria-hidden="true"></div>
+    <div class="copy">
+      <div>
+        <h1>The story is the constant.<span class="b">The medium is the variable.</span></h1>
+        <p class="sub">AImaginist Studio is a Kerala-based animation and film studio. We tell
+          brand stories as animated film — in Malayalam, Tamil and English.</p>
+        <div class="cta">
+          <a class="btn p" href="#" data-wa="hero">Message us on WhatsApp</a>
+          <a class="btn s" href="#">See the work</a>
+        </div>
+      </div>
+      <div class="ledger" id="d1ledger">
+        <b data-e="0"><i></i>Rock</b><b data-e="1"><i></i>Ola leaf</b><b data-e="2"><i></i>Mural</b>
+        <b data-e="3"><i></i>35mm</b><b data-e="4"><i></i>Broadcast</b><b data-e="5"><i></i>Feed</b>
+        <b data-e="6"><i></i>Ours</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 02 · THE CUTTING ROOM ═════════════════════════════════ -->
+  <section class="stage" id="d2">
+    <div class="plate"><video id="d2vid" muted loop playsinline preload="auto"></video></div>
+    <nav class="nav">
+      <span class="mk">AImaginist</span>
+      <ul><li><a href="#">Work</a></li><li><a href="#">Services</a></li>
+          <li><a href="#">Studio</a></li><li><a href="#">Journal</a></li></ul>
+      <button class="pill">WhatsApp</button>
+    </nav>
+    <div class="copy">
+      <div>
+        <h1><span class="ln"><i>Story-led film,</i></span><span class="ln"><i>held to a</i></span><span class="ln"><i>series standard.</i></span></h1>
+        <p class="sub">A Kerala-based animation and film studio. Malayalam, Tamil and English —
+          character canon locked, colour graded and mixed to broadcast spec.</p>
+        <div class="cta">
+          <a class="wa" href="#" data-wa="hero">Message us on WhatsApp</a>
+          <a class="sec" href="#">See the work</a>
+        </div>
+        <p class="waline">Opens WhatsApp Web or the desktop app · replies Mon–Sat, IST</p>
+      </div>
+      <div class="rail" id="d2rail">
+        <div class="rh">Grade · applied live</div>
+      </div>
+    </div>
+    <div class="shuttle">
+      <span class="tc" id="d2tcA">00:00:00:00</span>
+      <div class="track" id="d2track"><div class="bars" id="d2bars"></div><div class="head" id="d2head"></div></div>
+      <span class="tc" id="d2tcB">00:00:06:00</span>
+    </div>
+    <div class="hint" id="d2hint">Drag the strip — or anywhere — to shuttle</div>
+  </section>
+
+  <!-- ══ 03 · CANON ════════════════════════════════════════════ -->
+  <section class="stage" id="d3">
+    <div class="wrap">
+      <div class="topbar">
+        <span>AImaginist Studio · Canon rig</span>
+        <span class="strip" id="d3strip"></span>
+        <span class="tnum" id="d3tc">00:00:00:00</span>
+      </div>
+      <div class="ruler" id="d3ruler"></div>
+      <div class="viewport">
+        <div class="gate">
+          <img data-img="kuttappan" alt="Kuttappan, the series' lead character, in a jungle clearing." id="d3img">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="none" id="d3svg" aria-hidden="true"></svg>
+          <div class="scan" id="d3scan"></div>
+          <span class="corner" style="top:10px;left:10px;border-right:0;border-bottom:0"></span>
+          <span class="corner" style="top:10px;right:10px;border-left:0;border-bottom:0"></span>
+          <span class="corner" style="bottom:10px;left:10px;border-right:0;border-top:0"></span>
+          <span class="corner" style="bottom:10px;right:10px;border-left:0;border-top:0"></span>
+        </div>
+      </div>
+      <div class="side">
+        <h1>Anyone can generate eight seconds.<br><span class="hi">We hold a character for a season.</span></h1>
+        <p>A Kerala-based animation and film studio working in Malayalam, Tamil and English.
+          Character canon, head-unit scale, six named grades, finished to broadcast spec —
+          <b>forty-plus published episodes</b> say it holds.</p>
+        <div class="read">
+          <div><span class="k">Head units</span><span class="v" id="r-hu">0.00</span></div>
+          <div><span class="k">Grade</span><span class="v g" id="r-gr">—</span></div>
+          <div><span class="k">Canon lock</span><span class="v" id="r-lk">CHECKING</span></div>
+          <div><span class="k">Episodes live</span><span class="v" id="r-ep">00</span></div>
+        </div>
+        <div class="cta">
+          <a class="wa" href="#" data-wa="hero">Message us on WhatsApp</a>
+          <a class="sec" href="#">See the canon</a>
+        </div>
+      </div>
+      <div class="botbar">
+        <span>FOV 38° · 2.39:1 · Naadan Gold</span>
+        <span>Frame law: character never breaks the lower third</span>
+        <span>Kerala, India · working globally</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 04 · KALAM ════════════════════════════════════════════ -->
+  <section class="stage" id="d4">
+    <canvas id="c4"></canvas>
+    <div class="fade"></div>
+    <div class="stamp" id="d4stamp">കളമെഴുത്ത് · Kalamezhuthu · drawn in powder, swept, drawn again</div>
+    <div class="copy">
+      <div>
+        <span class="ml">കഥ</span>
+        <h1>Every age has its way of telling. <b>This is ours.</b></h1>
+        <p class="sub">AImaginist Studio is a Kerala-based animation and film studio. We tell
+          brand stories as animated film — in Malayalam, Tamil and English.</p>
+        <div class="cta">
+          <a class="wa" href="#" data-wa="hero">Message us on WhatsApp</a>
+          <a class="sec" href="#">See the work</a>
+        </div>
+      </div>
+      <div class="plate">
+        <span id="d4label">Kuttappan — Brave Mission</span>
+        <span class="dots" id="d4dots"><i></i><i></i><i></i><i></i></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 05 · THE FRAME ════════════════════════════════════════ -->
+  <section class="stage" id="d5">
+    <div class="stagearea">
+      <div class="frame" id="d5frame">
+        <img data-img="battle" alt="A wide shoreline battle sequence." class="on">
+        <img data-img="elephant" alt="An elephant charging a plantation track.">
+        <img data-img="football" alt="Children playing football at golden hour.">
+        <img data-img="kuttappan" alt="Kuttappan in close-up in the jungle.">
+        <div class="fmarks" id="d5marks"></div>
+        <div class="burn"><span id="d5ratio">1.33 : 1</span><span id="d5era">Academy</span></div>
+        <div class="fcopy">
+          <h1 id="d5h1">One story. <em>Every frame it has to live in.</em></h1>
+          <p class="fsub">A Kerala-based animation and film studio. Malayalam, Tamil and English —
+            cut for cinema, broadcast, YouTube and the feed, from one canon.</p>
+        </div>
+      </div>
+    </div>
+    <div class="deck">
+      <div>
+        <div class="ratios" id="d5ratios"></div>
+        <p class="why">The headline is not resized — it is re-cut. Archivo's width axis is wired
+          to the frame, so the type narrows as the frame does.</p>
+      </div>
+      <div class="cta">
+        <a class="wa" href="#" data-wa="hero">Message us on WhatsApp</a>
+        <a class="sec" href="#">See the work</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ RATIONALE DRAWER ══════════════════════════════════════ -->
+  <aside class="spec" id="spec" aria-hidden="true">
+    <button class="hbtn specclose" id="specClose">Close</button>
+    <div id="specBody"></div>
+  </aside>
+</div>

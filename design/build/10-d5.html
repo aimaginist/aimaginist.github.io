@@ -1,0 +1,98 @@
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   05 · THE FRAME
+   The medium, made literal. One frame; its aspect ratio is the
+   argument. Archivo is a variable font with a width axis, and the
+   axis is wired to the ratio — so the headline is not resized by
+   the frame, it is re-cut by it. Same story, every frame it has
+   to live in: cinema, broadcast, YouTube, the feed.
+   ═══════════════════════════════════════════════════════════════ */
+(function(){
+const frame=document.getElementById('d5frame'), area=document.querySelector('#d5 .stagearea');
+const h1=document.getElementById('d5h1'), sub=document.querySelector('#d5 .fsub');
+const rEl=document.getElementById('d5ratio'), eEl=document.getElementById('d5era');
+const bar=document.getElementById('d5ratios'), marks=document.getElementById('d5marks');
+const burn=document.querySelector('#d5 .burn');
+const imgs=[...document.querySelectorAll('#d5 .frame img')];
+
+const R=[
+  {r:4/3,      k:'1.33 : 1', e:'Academy · archive'},
+  {r:5/3,      k:'1.66 : 1', e:'European widescreen'},
+  {r:1.85,     k:'1.85 : 1', e:'Cinema flat'},
+  {r:2.39,     k:'2.39 : 1', e:'Anamorphic scope'},
+  {r:1,        k:'1 : 1',    e:'Feed square'},
+  {r:9/16,     k:'9 : 16',   e:'Vertical · the phone'},
+];
+const HOLD=2.3, MORPH=1.15, CYCLE=HOLD+MORPH;
+let manual=-1, built=false, cur=-1, ro=null;
+
+function build(){
+  if(built) return; built=true;
+  R.forEach((x,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=x.k; b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>{ manual=i; apply(x.r,i); paint(); });
+    bar.appendChild(b);
+  });
+  /* rule-of-thirds ticks — the frame's own furniture */
+  let h='';
+  [33.333,66.667].forEach(p=>{
+    h+=`<i style="left:${p}%;top:0"></i><i style="left:${p}%;bottom:0"></i>`;
+    h+=`<i style="top:${p}%;left:0;width:11px;height:1px"></i><i style="top:${p}%;right:0;width:11px;height:1px"></i>`;
+  });
+  marks.innerHTML=h;
+}
+function apply(ratio,idx){
+  const aw=area.clientWidth - (innerWidth>720?0:0), ah=area.clientHeight;
+  let w=aw, hh=w/ratio;
+  if(hh>ah){ hh=ah; w=hh*ratio; }
+  frame.style.width=w+'px'; frame.style.height=hh+'px';
+  /* the axis is the point: 2.39 → wide cut, 9:16 → condensed cut */
+  const wd=clamp(62+((ratio-0.5625)/(2.39-0.5625))*(125-62),62,125);
+  h1.style.fontVariationSettings=`"wdth" ${wd.toFixed(1)}`;
+  /* a scope cut on a phone is only ~150px tall — the copy has to be cut too */
+  h1.style.fontSize=clamp(Math.min(w*0.062,hh*0.152),15,74)+'px';
+  const tight = hh<300 || ratio<0.9;          /* the feed cut drops the subtext */
+  sub.hidden = tight;
+  sub.style.fontVariationSettings=`"wdth" ${clamp(wd,75,100).toFixed(1)}`;
+  burn.style.opacity = hh<210 ? '0' : '1';
+  if(idx!==undefined && idx!==cur){
+    cur=idx;
+    rEl.textContent=R[idx].k; eEl.textContent=R[idx].e;
+    imgs.forEach((im,i)=>im.classList.toggle('on', i===idx%imgs.length));
+  }
+}
+function paint(){
+  [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===manual)));
+}
+
+DIR[5]={
+  name:'05 · The Frame',
+  init(){ build(); apply(R[0].r,0); ro=new ResizeObserver(()=>{
+    const i=manual>=0?manual:Math.max(cur,0); apply(R[i].r,i); }); ro.observe(area); },
+  play(){ manual=-1; cur=-1; paint(); apply(R[0].r,0); },
+  still(){ manual=3; paint(); apply(R[3].r,3); },
+  frame(t){
+    if(forceStill||manual>=0) return;
+    const k=Math.floor(t/CYCLE), local=t-k*CYCLE;
+    const a=k%R.length, b=(k+1)%R.length;
+    const m=local<HOLD?0:E.inout4(clamp((local-HOLD)/MORPH,0,1));
+    apply(lerp(R[a].r,R[b].r,m), m>0.5?b:a);
+  },
+  stop(){}
+};
+
+SPEC[5]={
+  title:'05 · The Frame',
+  line:'One frame, whose aspect ratio is the whole argument — and a headline physically cut by it.',
+  why:'§1 in one mechanism: the story is the constant, the frame is the variable. It also does quiet sales work, because the thing a regional brand lead actually worries about is "will this work on my YouTube <i>and</i> my reels <i>and</i> the LED at the event" — and this hero answers that before anyone asks. Cheapest of the five to build and maintain, and the only one that stays interesting on a slow phone.',
+  pal:[['#E9E5DC','Paper'],['#111110','Lampblack'],['#9E3620','Laterite'],['#6A655B','Grey'],['#E8A05E','Warm hi']],
+  type:'<b>Archivo</b> variable, width axis 62–125 driven live by the frame ratio — the type is re-cut, not rescaled, which is the entire idea and is impossible with a static font. <b>JetBrains Mono</b> for burn-in and ratio chips.',
+  tech:'No canvas, no WebGL, no video. Layout maths plus one CSS variable-font axis. Under 6 KB, and the reduced-motion state is simply the 1.85 cut, held. This is the direction that will hit Lighthouse 100 without an argument.',
+  notes:['Least technically risky, most conceptually legible, lowest ceiling on wow.',
+    'Works at 320px better than any of the other four, because narrow <i>is</i> one of its states.',
+    'Risk: brutalist-editorial is a crowded look. What keeps it ours is the width axis; without that it is just big type in a box.',
+    'Pairs well as a secondary system even if you pick another direction for the hero — the ratio chips could live on every case study.']
+};
+})();
+</script>

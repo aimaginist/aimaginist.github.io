@@ -1,0 +1,180 @@
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   04 · KALAM
+   Kalamezhuthu: an image laid down in coloured powder on the floor,
+   held for the telling, then swept away — and drawn again.
+   90,000 GL points carry the real frame's own pixel colour. Between
+   frames they scatter and swirl, then settle into the next picture.
+   The powder is the constant; the picture is the variable.
+   ═══════════════════════════════════════════════════════════════ */
+(function(){
+const cv=document.getElementById('c4');
+const stamp=document.getElementById('d4stamp'), label=document.getElementById('d4label');
+const dots=[...document.querySelectorAll('#d4dots i')];
+const copy=document.querySelector('#d4 .copy');
+const SRC=[A.p1,A.p2,A.p3,A.p4];
+const NAMES=['Kuttappan — Brave Mission','Studio library · 02','Studio library · 03','Studio library · 04'];
+const HOLD=2.7, XFADE=1.7, CYCLE=HOLD+XFADE;
+const COUNT = innerWidth<760 ? 34000 : 90000;
+const SW=384, SH=216;
+
+let gl, prog, U={}, bufs={}, ready=false, sets=[], IA=16/9;
+let idxA=0, idxB=1, phase=0, lastPair=-1, W=0, H=0, DPR=1, ro=null, fallback=false;
+
+const VS=`attribute vec2 aA,aB,aSeed;attribute vec3 cA,cB;
+uniform float uT,uTime,uSize;uniform vec2 uFit;
+varying vec3 vC;varying float vAl;
+void main(){
+  float t=uT*uT*(3.0-2.0*uT);                       /* smoothstep the settle  */
+  float burst=sin(uT*3.14159265);                   /* 0 at rest, 1 mid-sweep */
+  vec2 p=mix(aA,aB,t);
+  float ang=aSeed.x*6.2831853+uTime*0.55;
+  float rad=burst*(0.010+aSeed.y*0.085);
+  p+=vec2(cos(ang),sin(ang))*rad;                   /* scatter               */
+  vec2 c=p-0.5;                                     /* + a slow sweep round  */
+  float sw=burst*(aSeed.y-0.5)*0.85;
+  p=0.5+vec2(c.x*cos(sw)-c.y*sin(sw), c.x*sin(sw)+c.y*cos(sw));
+  vec2 clip=vec2((p.x-0.5)*2.0,-(p.y-0.5)*2.0)*uFit;
+  gl_Position=vec4(clip,0.0,1.0);
+  gl_PointSize=uSize*(1.0+burst*1.15);
+  vC=mix(cA,cB,t)+burst*0.10;
+  vAl=1.0-burst*0.45;
+}`;
+const FS=`precision mediump float;varying vec3 vC;varying float vAl;
+void main(){
+  float d=length(gl_PointCoord-0.5);
+  float a=smoothstep(0.5,0.16,d);
+  gl_FragColor=vec4(vC,a*vAl);
+}`;
+
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;}
+function size(){
+  DPR=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  if(gl) gl.viewport(0,0,cv.width,cv.height);
+}
+function fit(){
+  const ca=(W||1)/(H||1);
+  return ca>IA ? [1, ca/IA] : [IA/ca, 1];
+}
+
+/* ── turn one frame into 90k grains of powder ───────────────── */
+function sample(img){
+  const c=document.createElement('canvas'); c.width=SW; c.height=SH;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(img,0,0,SW,SH);
+  const d=x.getImageData(0,0,SW,SH).data, n=SW*SH;
+  /* weight by luminance: powder catches the light, shadow holds less */
+  const cum=new Float32Array(n); let acc=0;
+  for(let i=0;i<n;i++){
+    const r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255;
+    acc += 0.08 + Math.pow(0.299*r+0.587*g+0.114*b, 1.15);
+    cum[i]=acc;
+  }
+  const pos=new Float32Array(COUNT*2), col=new Float32Array(COUNT*3);
+  let p=0;                                   /* monotone sweep, not a search */
+  for(let i=0;i<COUNT;i++){
+    const target=((i+0.5)/COUNT)*acc;
+    while(p<n-1 && cum[p]<target) p++;
+    const px=p%SW, py=(p/SW)|0;
+    pos[i*2]  =(px+Math.random())/SW;
+    pos[i*2+1]=(py+Math.random())/SH;
+    col[i*3]  =d[p*4]/255; col[i*3+1]=d[p*4+1]/255; col[i*3+2]=d[p*4+2]/255;
+  }
+  return {pos,col};
+}
+
+function boot(){
+  gl=cv.getContext('webgl',{antialias:false,alpha:false,premultipliedAlpha:false});
+  if(!gl){ fallback=true; cv.style.display='none';
+    const im=document.createElement('img'); im.src=A.p1; im.alt='';
+    im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75';
+    cv.parentNode.insertBefore(im,cv); return; }
+  prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  ['uT','uTime','uSize','uFit'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));
+  ['aA','aB','aSeed','cA','cB'].forEach(k=>bufs[k]={b:gl.createBuffer(),l:gl.getAttribLocation(prog,k)});
+  const seed=new Float32Array(COUNT*2);
+  for(let i=0;i<COUNT*2;i++) seed[i]=Math.random();
+  gl.bindBuffer(gl.ARRAY_BUFFER,bufs.aSeed.b);
+  gl.bufferData(gl.ARRAY_BUFFER,seed,gl.STATIC_DRAW);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0.031,0.027,0.039,1);
+
+  let loaded=0;
+  SRC.forEach((s,i)=>{
+    const im=new Image();
+    im.onload=()=>{ if(i===0) IA=im.width/im.height; sets[i]=sample(im);
+      if(++loaded===SRC.length){ ready=true; bind(0,1); } };
+    im.src=s;
+  });
+}
+function attach(key,arr,n){
+  const {b,l}=bufs[key];
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0);
+}
+function bind(a,b){
+  if(!ready) return;
+  attach('aA',sets[a].pos,2); attach('cA',sets[a].col,3);
+  attach('aB',sets[b].pos,2); attach('cB',sets[b].col,3);
+  const s=bufs.aSeed; gl.bindBuffer(gl.ARRAY_BUFFER,s.b);
+  gl.enableVertexAttribArray(s.l); gl.vertexAttribPointer(s.l,2,gl.FLOAT,false,0,0);
+  lastPair=a*10+b;
+}
+function draw(t,tt){
+  if(!ready) return;
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1f(U.uT,tt); gl.uniform1f(U.uTime,t);
+  const f=fit(); gl.uniform2f(U.uFit,f[0],f[1]);
+  const area=(cv.width*cv.height)/COUNT;
+  gl.uniform1f(U.uSize,clamp(Math.sqrt(area)*0.95,1.6,7.0));
+  gl.drawArrays(gl.POINTS,0,COUNT);
+}
+
+DIR[4]={
+  name:'04 · Kalam',
+  init(){ size(); boot(); ro=new ResizeObserver(size); ro.observe(cv); },
+  play(){ copy.style.transition='none'; copy.style.opacity=0; copy.style.transform='translateY(18px)';
+    stamp.style.transition='none'; stamp.style.opacity=0;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      copy.style.transition='opacity 1s ease .9s, transform 1.1s cubic-bezier(.16,1,.3,1) .9s';
+      copy.style.opacity=1; copy.style.transform='none';
+      stamp.style.transition='opacity .9s ease 1.6s'; stamp.style.opacity=1;
+    })); },
+  still(){ copy.style.transition='none'; copy.style.opacity=1; copy.style.transform='none';
+    stamp.style.transition='none'; stamp.style.opacity=1;
+    if(ready){ bind(0,0); draw(0,0); } },
+  frame(t){
+    if(fallback||forceStill) return;
+    if(!ready) return;
+    const k=Math.floor(t/CYCLE), local=t-k*CYCLE;
+    const a=k%SRC.length, b=(k+1)%SRC.length;
+    if(lastPair!==a*10+b) bind(a,b);
+    const tt = local<HOLD ? 0 : E.inout2(clamp((local-HOLD)/XFADE,0,1));
+    draw(t,tt);
+    const shown = tt>0.5 ? b : a;
+    if(label.textContent!==NAMES[shown]) label.textContent=NAMES[shown];
+    dots.forEach((d,i)=>d.classList.toggle('on',i===shown));
+  },
+  stop(){}
+};
+
+SPEC[4]={
+  title:'04 · Kalam',
+  line:'Kalamezhuthu — an image drawn in coloured powder, held, swept away, and drawn again in the same powder.',
+  why:'This is the only one of the five where the <b>animation itself is the thesis</b>. §1 says the story is the constant and the medium is the variable; here ninety thousand grains are the constant, visibly persisting, while the picture they form changes. It is also the only direction that is genuinely Kerala rather than decorated with Kerala, and the only one a competitor cannot buy off a template.',
+  pal:[['#08070A','Soil'],['#EFE7D8','Rice powder'],['#F2B33F','Turmeric'],['#9E3620','Kumkum'],['#2E5C4A','Leaf']],
+  type:'<b>Bricolage Grotesque</b> — a variable grotesque with real character in the optical-size axis, so the headline is warm rather than corporate. <b>Anek Malayalam</b> sets കഥ (<i>katha</i>, story) — a genuine typographic capability signal, not an ornament. <b>JetBrains Mono</b> for the plate.',
+  tech:'Raw WebGL, one draw call, 90,000 <code>GL_POINTS</code> (34,000 on phones). Each frame is importance-sampled by luminance into a monotone transport map, so grains flow to their next position rather than teleporting; a <code>sin(πt)</code> burst scatters and rotates them at the midpoint. Point colour is the source pixel’s own colour, so the palette <i>is</i> the footage. About 6 KB of shader and JS on top of four 20 KB stills.',
+  notes:['Heaviest of the five. Needs a hard particle-count ladder by device and a WebGL-absent fallback — both are in this prototype.',
+    'Costs the most tuning time. The gap between "beautiful" and "muddy" here is narrow and only closes on a real device.',
+    'Reduced-motion state is the settled frame at full density — it loses nothing, per §11.',
+    'Frame labels beyond Kuttappan are placeholders; confirm project attribution before publishing (§7).',
+    'The one to pick if the site has to be remembered by someone who saw it once.']
+};
+})();
+</script>
