@@ -10,7 +10,7 @@
 export const site = {
   name: "AImaginist Studio",
   shortName: "AImaginist",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://aimaginist.studio",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://aimaginist.in",
   founder: "Sahaya Rex",
   founderRole: "Founder & Creative Director",
   base: "Kerala, India",
@@ -37,7 +37,7 @@ export const site = {
     "AImaginist Studio produces the Malayalam animated series Kuttappan — Brave Mission.",
 
   /** §8. Email is never a CTA — it appears only in privacy and terms. */
-  legalEmail: "hello@aimaginist.studio",
+  legalEmail: "hello@aimaginist.in",
 
   socials: {
     youtube: "https://www.youtube.com/@aimaginist.studio",

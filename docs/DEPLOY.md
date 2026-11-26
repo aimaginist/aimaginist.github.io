@@ -1,8 +1,8 @@
 # Deploy
 
-**Live at https://www.aimaginist.studio** — GitHub Pages, built from
+**Live at https://aimaginist.in** — GitHub Pages, built from
 `aimaginist/aimaginist.github.io` by `.github/workflows/deploy.yml` on every
-push to `main`. The apex `aimaginist.studio` 301s to `www`.
+push to `main`. The www host `www.aimaginist.in` 301s to the apex.
 
 The previous single-page site is at the `old-site-final` tag:
 
@@ -27,11 +27,11 @@ Pages serves static files and runs no server, so `scripts/build-static.mjs`
 parks three routes for the duration of the build and restores them afterwards.
 **Nothing is deleted** — the same source still deploys in full to a Node host.
 
-| Parked on Pages | Consequence |
-|---|---|
+| Parked on Pages        | Consequence                                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `/start` server action | The brief form cannot submit. `/start` becomes a real page that sends people to WhatsApp, which is where briefs are handled anyway. |
-| `/api/upload` | No file uploads. |
-| `/admin/briefs` | No admin view — there are no submissions to read without the form. |
+| `/api/upload`          | No file uploads.                                                                                                                    |
+| `/admin/briefs`        | No admin view — there are no submissions to read without the form.                                                                  |
 
 Two more things degrade rather than disappear:
 
@@ -62,12 +62,12 @@ Cloud API values. Run `npm run db:push` once. Then move the DNS.
 Public values only — `NEXT_PUBLIC_*` is compiled into the client bundle. Set
 in **Settings → Secrets and variables → Actions → Variables**:
 
-| Variable | Set to | Without it |
-|---|---|---|
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `919043336796` | Every CTA falls back to `/start` and says the number is pending |
-| `NEXT_PUBLIC_SITE_URL` | `https://www.aimaginist.studio` | Canonicals, sitemap and schema point at the wrong origin |
-| `NEXT_PUBLIC_RESPONSE_HOURS` | e.g. `replies Mon–Sat, IST` | The helper line omits hours |
-| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | `www.aimaginist.studio` | No analytics script is loaded at all |
+| Variable                       | Set to                      | Without it                                                      |
+| ------------------------------ | --------------------------- | --------------------------------------------------------------- |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`  | `919043336796`              | Every CTA falls back to `/start` and says the number is pending |
+| `NEXT_PUBLIC_SITE_URL`         | `https://aimaginist.in`     | Canonicals, sitemap and schema point at the wrong origin        |
+| `NEXT_PUBLIC_RESPONSE_HOURS`   | e.g. `replies Mon–Sat, IST` | The helper line omits hours                                     |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | `aimaginist.in`             | No analytics script is loaded at all                            |
 
 ## Verify bot access — the common silent failure
 
@@ -82,8 +82,8 @@ written. Still worth confirming after any host change:
 
 ## JavaScript-disabled audit
 
-Required by §19, page by page. DevTools → Settings → Debugger → *Disable
-JavaScript*, then load `/`, `/work`, `/work/kuttappan`, `/services`,
+Required by §19, page by page. DevTools → Settings → Debugger → _Disable
+JavaScript_, then load `/`, `/work`, `/work/kuttappan`, `/services`,
 `/services/brand-films`, `/studio`, `/journal`, a journal post, and `/legal/*`.
 
 Every headline, proof point, FAQ answer and case study body must be present.
@@ -98,7 +98,7 @@ Record the conditions so the number is reproducible:
 ```
 Device:  Lighthouse "Mobile" preset
 Network: Slow 4G throttling
-URL:     https://www.aimaginist.studio/ (live, not local)
+URL:     https://aimaginist.in/ (live, not local)
 Runs:    3, median reported
 ```
 

@@ -11,7 +11,7 @@ later sessions do not have to re-derive the decisions.
 **The story is the constant. The medium is the variable.**
 
 Every age has a new tool for telling. AI is this one. Most people use it to make
-*content*; this studio exists to use it to tell *stories*. Everything on the site
+_content_; this studio exists to use it to tell _stories_. Everything on the site
 descends from that.
 
 **Structural rule for the whole site: claim, then proof, immediately. Never a
@@ -93,7 +93,7 @@ phone-dial link, no `/contact` page. The number lives in **one place**:
 `src/lib/whatsapp.ts`, from `NEXT_PUBLIC_WHATSAPP_NUMBER`. Every CTA goes
 through `waLink(surface, subject)` so the prefill carries its source.
 
-`hello@aimaginist.studio` appears **only** in privacy and terms, where a written
+`hello@aimaginist.in` appears **only** in privacy and terms, where a written
 contact address is legally required.
 
 ### Discovery (§15)
@@ -140,7 +140,7 @@ conversation. This overrides §5, which argues the opposite; the reasoning is in
 `TODO.md` under known deviations.
 
 The cost-shaped FAQ questions stay, because they are query-map targets (§15.7).
-Answer them with *how* we price and where the number comes from, never with a
+Answer them with _how_ we price and where the number comes from, never with a
 number.
 
 ### Never invent (§15.9)

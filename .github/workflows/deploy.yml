@@ -50,14 +50,14 @@ jobs:
           # public by definition — the WhatsApp number is printed on the site.
           # They live in repository variables so they can be changed without
           # touching code. Settings → Secrets and variables → Actions → Variables.
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://www.aimaginist.studio' }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://aimaginist.in' }}
           NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
           NEXT_PUBLIC_RESPONSE_HOURS: ${{ vars.NEXT_PUBLIC_RESPONSE_HOURS }}
           NEXT_PUBLIC_PLAUSIBLE_DOMAIN: ${{ vars.NEXT_PUBLIC_PLAUSIBLE_DOMAIN }}
         run: npm run build:static
 
       - name: Fail if the custom domain went missing
-        # Losing CNAME silently drops the site off www.aimaginist.studio, which
+        # Losing CNAME silently drops the site off aimaginist.in, which
         # is a much worse failure than a red build.
         run: |
           test -f out/CNAME || { echo "::error::out/CNAME is missing"; exit 1; }
