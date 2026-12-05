@@ -27,11 +27,11 @@ Pages serves static files and runs no server, so `scripts/build-static.mjs`
 parks three routes for the duration of the build and restores them afterwards.
 **Nothing is deleted** — the same source still deploys in full to a Node host.
 
-| Parked on Pages        | Consequence                                                                                                                         |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `/start` server action | The brief form cannot submit. `/start` becomes a real page that sends people to WhatsApp, which is where briefs are handled anyway. |
-| `/api/upload`          | No file uploads.                                                                                                                    |
-| `/admin/briefs`        | No admin view — there are no submissions to read without the form.                                                                  |
+| Parked on Pages        | Consequence                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/start` server action | The brief form cannot submit. `/start` becomes a real page that sends people to WhatsApp or email, which is where briefs are handled anyway. |
+| `/api/upload`          | No file uploads.                                                                                                                             |
+| `/admin/briefs`        | No admin view — there are no submissions to read without the form.                                                                           |
 
 Two more things degrade rather than disappear:
 
@@ -64,9 +64,9 @@ in **Settings → Secrets and variables → Actions → Variables**:
 
 | Variable                       | Set to                      | Without it                                                      |
 | ------------------------------ | --------------------------- | --------------------------------------------------------------- |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER`  | `919043336796`              | Every CTA falls back to `/start` and says the number is pending |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`  | `919385389220` (5 Dec 2026) | Every CTA falls back to `/start` and says the number is pending |
 | `NEXT_PUBLIC_SITE_URL`         | `https://aimaginist.in`     | Canonicals, sitemap and schema point at the wrong origin        |
-| `NEXT_PUBLIC_RESPONSE_HOURS`   | e.g. `replies Mon–Sat, IST` | The helper line omits hours                                     |
+| `NEXT_PUBLIC_RESPONSE_HOURS`   | `9 AM–9 PM IST, every day`  | The helper line omits hours                                     |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | `aimaginist.in`             | No analytics script is loaded at all                            |
 
 ## Verify bot access — the common silent failure

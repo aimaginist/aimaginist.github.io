@@ -1,43 +1,47 @@
 import Link from "next/link";
 import Image from "next/image";
-import { work, offers } from "#content";
+import { offers } from "#content";
 import { Hero } from "@/components/hero/hero";
 import { Reveal } from "@/components/site/reveal";
-import { SectionHead, WorkCard, ObjectionList, ClientStrip } from "@/components/site/pieces";
+import { SectionHead, ObjectionList } from "@/components/site/pieces";
+import { FilmCard } from "@/components/site/film-card";
+import { ReelGallery } from "@/components/site/reel-gallery";
+import { BreakdownPlayer } from "@/components/site/breakdown-player";
 import { WhatsAppCta, WhatsAppHelper } from "@/components/site/whatsapp-cta";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { topFourObjections, process } from "@/lib/objections";
 import { site } from "@/lib/site";
-import { clients } from "@/lib/clients";
+import { emailHref } from "@/lib/email";
+import { films, sameFace } from "@/lib/reel";
+import { microDramas, breakdown } from "@/lib/micro";
 import { jsonLd, faqSchema } from "@/lib/schema";
 
 export const metadata = {
-  title: "AImaginist Studio — animation and film studio in Kerala",
+  title: "AImaginist Studio — AI film and animation studio",
   description:
-    "A Kerala-based animation and film studio. Story-led animated films, brand campaigns and original character series in Malayalam, Tamil and English — character canon locked, graded and mixed to broadcast spec.",
+    "An AI-native film and animation studio. Music videos, series, micro-dramas, brand films and ads in Tamil, Malayalam and English — the same faces in every shot, graded and mixed for broadcast.",
   alternates: { canonical: "/" },
 };
 
-/** §1 — the three-beat spine. Structures this page, /studio, and every pitch. */
-const spine = [
-  {
-    beat: "Story is the constant",
-    body: "Cave wall, palm leaf, temple mural, stage, celluloid, broadcast, the feed. The technology of telling has changed in every single age. The need to be told to never has.",
-  },
-  {
-    beat: "Technology is the variable",
-    body: "AI is this age's tool. Most people are using it to make content. We use it to tell stories — run by a founder with sixteen years in software engineering, on a pipeline built to move at the speed the tools are changing.",
-  },
-  {
-    beat: "Craft is the proof",
-    body: "Canon, consistency, finishing to broadcast spec. Anyone can generate a beautiful eight seconds. Almost nobody can hold a character, a world and a tone across a whole season.",
-  },
-];
+/**
+ * The home page is told as a story, in the order a buyer's doubts arrive:
+ *   1. the work, playing (hero reel)        — is it any good?
+ *   2. the films, published                  — is it real?
+ *   3. micro-dramas, played in place         — can they tell a story short?
+ *   4. the same face, six scenes             — will my character hold?
+ *   5. one ad, taken apart                   — how do they actually do it?
+ *   6. what we make                          — can they make mine?
+ *   7. how working together goes + answers   — is it safe to start?
+ *   8. the close                             — how do I start?
+ * docs/CLIENT-STUDY.md has the research behind that order. A client strip
+ * comes back once there are paying clients to show (founder, 6 Dec 2026).
+ */
+
+const linkInv =
+  "label-mono text-ink-inv underline decoration-naadan underline-offset-4 hover:decoration-ink-inv";
 
 export default function HomePage() {
-  const featured = work.filter((w) => w.featured).sort((a, b) => a.order - b.order);
-  const rest = work.filter((w) => !w.featured).sort((a, b) => a.order - b.order);
   const sortedOffers = [...offers].sort((a, b) => a.order - b.order);
 
   return (
@@ -51,96 +55,203 @@ export default function HomePage() {
 
       <Hero />
 
-      {/* ── The thesis. Claim, then proof, immediately — never a claim alone. ── */}
-      <section className="shell py-[clamp(4.5rem,9vw,8rem)]">
-        <Reveal>
-          <p className="label-mono text-ink-3">Why we exist</p>
-          <p className="mt-6 max-w-[19ch] font-display text-[clamp(2rem,5.6vw,4.5rem)] leading-[1.0] font-light tracking-[-0.035em]">
-            The story is the constant. The medium is the variable.
-          </p>
-        </Reveal>
-
-        <Reveal stagger={0.08} className="mt-16 grid gap-10 border-t border-rule pt-10 md:grid-cols-3 md:gap-12">
-          {spine.map((s) => (
-            <div key={s.beat}>
-              <h2 className="font-display text-[1.125rem] font-medium tracking-[-0.01em]">
-                {s.beat}
-              </h2>
-              <p className="mt-3 text-[0.9375rem] leading-[1.62] text-ink-2">{s.body}</p>
-            </div>
-          ))}
-        </Reveal>
-      </section>
-
-      {/* ── Proof. The most important part of the site. ─────────────────── */}
-      <section className="shell pb-[clamp(4rem,8vw,7rem)]">
-        <div className="flex flex-wrap items-end justify-between gap-6 border-t border-rule pt-10">
+      {/* ── 2. The films. Proof before any claim. ───────────────────────── */}
+      <section id="films" className="shell scroll-mt-16 py-[clamp(4.5rem,9vw,8rem)]">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHead
-            eyebrow="Selected work"
-            title="A published series, not a showreel."
+            eyebrow="Now showing"
+            title="Five films. Published, with real audiences."
             intro={
               <p>
-                Forty-plus episodes over months, in Malayalam, on a live channel with a real
-                audience. Sustained output is the proof; a highlight reel is not.
+                Three Tamil music videos, a Tamil sci-fi series and a Malayalam animated series. All
+                five were made in this studio and all five are live on public channels, so you can
+                judge the work before you ever talk to us.
               </p>
             }
           />
           <Link href="/work" className={cn(buttonVariants({ variant: "outline" }))}>
-            See all work
+            All work
           </Link>
         </div>
 
-        <div className="mt-12 grid gap-x-8 gap-y-14 lg:grid-cols-12">
-          {featured[0] ? (
-            <Reveal className="lg:col-span-8">
-              <WorkCard item={featured[0]} size="lg" priority />
+        <div className="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
+          {films.map((film, i) => (
+            <Reveal
+              key={film.id}
+              className={cn(i === 0 && "md:col-span-2")}
+              delay={i % 2 ? 0.08 : 0}
+            >
+              <FilmCard film={film} index={i} wide={i === 0} />
             </Reveal>
-          ) : null}
-          {featured[1] ? (
-            <Reveal className="lg:col-span-4 lg:self-end" delay={0.08}>
-              <WorkCard item={featured[1]} />
-            </Reveal>
-          ) : null}
-          {rest[0] ? (
-            <Reveal className="lg:col-span-5 lg:col-start-4" delay={0.05}>
-              <WorkCard item={rest[0]} />
-            </Reveal>
-          ) : null}
+          ))}
         </div>
-
-        <Reveal className="mt-16 border-t border-rule pt-10">
-          <ClientStrip clients={clients} />
-        </Reveal>
       </section>
 
-      {/* ── What we sell. Three offers a buyer can hold in their head. ──── */}
+      {/* ── 3. Micro-dramas. Vertical stories, played right here. ──────── */}
+      <section
+        id="micro-dramas"
+        className="bg-plate text-ink-inv scroll-mt-16 overflow-hidden py-[clamp(4.5rem,9vw,8rem)]"
+      >
+        <div className="shell">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHead
+              invert
+              eyebrow="Micro-dramas"
+              title="Stories made for the phone."
+              intro={
+                <p>
+                  Vertical episodes and shorts, each under forty seconds. Tap one to watch it with
+                  sound.
+                </p>
+              }
+            />
+            <p className="flex flex-wrap gap-x-6 gap-y-2">
+              <a
+                href={site.socials.instagramFilms}
+                target="_blank"
+                rel="noopener"
+                className={linkInv}
+              >
+                @noolfilms ↗
+              </a>
+              <a href={site.socials.instagramIp} target="_blank" rel="noopener" className={linkInv}>
+                @kuttappan.official ↗
+              </a>
+            </p>
+          </div>
+
+          <Reveal className="mt-12">
+            <ReelGallery reels={microDramas} />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── 4. The hard part, shown rather than claimed. ────────────────── */}
       <section className="bg-paper-2 py-[clamp(4.5rem,9vw,8rem)]">
         <div className="shell">
           <SectionHead
-            eyebrow="What we do"
-            title="Four ways of telling a story."
+            eyebrow="The hard part"
+            title="One beautiful shot is easy. A face that holds for a whole film is the job."
             intro={
               <p>
-                The deliverable is the format. The product is the story. Everything else we can do
-                — localisation, native voice, colour and mix — lives inside one of these four.
+                Anyone who has tried AI video knows the problem: the character drifts. The hair
+                changes, the face softens, and by shot forty it is someone else. These six frames
+                are from one film, Mounam Kalaiyaatho. Rain, lamplight, frozen time and dawn, and
+                the same woman every time.
               </p>
             }
           />
 
-          <div className="mt-14 grid gap-px border border-rule bg-rule sm:grid-cols-2 xl:grid-cols-4">
+          <Reveal stagger={0.06} className="mt-12 grid grid-cols-3 gap-2 md:grid-cols-6 md:gap-3">
+            {sameFace.map((f) => (
+              <figure key={f.src}>
+                <Image
+                  src={f.src}
+                  alt={`The lead of Mounam Kalaiyaatho — ${f.label.toLowerCase()}.`}
+                  width={560}
+                  height={700}
+                  sizes="(min-width: 768px) 16vw, 33vw"
+                  className="aspect-[4/5] w-full object-cover"
+                />
+                <figcaption className="label-mono text-ink-3 mt-2.5 !tracking-[0.06em]">
+                  {f.label}
+                </figcaption>
+              </figure>
+            ))}
+          </Reveal>
+
+          <p className="border-rule text-ink-2 mt-10 max-w-[68ch] border-t pt-8 text-[1.0625rem] leading-[1.62]">
+            Every film on this page runs on the same rule. Before the first shot, each lead is
+            locked as a face plate, a costume plate and a character sheet. Every frame is made
+            against that lock, and checked against it afterwards.
+          </p>
+        </div>
+      </section>
+
+      {/* ── 5. One ad, taken apart. The real numbers from a real job. ───── */}
+      <section className="bg-plate text-ink-inv py-[clamp(4.5rem,9vw,8rem)]">
+        <div className="shell grid gap-x-20 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:grid-rows-[auto_1fr]">
+          <SectionHead
+            invert
+            eyebrow="Breakdown"
+            title="How a 27-second ad gets made."
+            intro={
+              <p>
+                The Last Can is a spec ad: no client, made to show how we work. This is what it
+                took.
+              </p>
+            }
+          />
+
+          <Reveal className="mx-auto w-full max-w-[20rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-center">
+            <BreakdownPlayer
+              src="/media/micro/breakdown.mp4"
+              poster="/media/micro/breakdown.jpg"
+              label="Breakdown of The Last Can: the stills, the video takes and the fixes behind the finished ad."
+            />
+          </Reveal>
+
+          <div className="lg:col-start-1">
+            <dl className="border-rule-inv grid max-w-[36rem] grid-cols-3 gap-px border bg-[rgb(251_250_247/0.14)]">
+              {breakdown.stats.map((s) => (
+                <div
+                  key={s.label}
+                  className="bg-plate flex flex-col-reverse justify-end p-4 sm:p-6"
+                >
+                  <dt className="label-mono text-ink-inv-3 mt-2 !tracking-[0.06em]">{s.label}</dt>
+                  <dd className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-none font-light tracking-[-0.03em] tabular-nums">
+                    {s.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="text-ink-inv-2 mt-8 max-w-[56ch] text-[1.0625rem] leading-[1.62]">
+              A can that split in two. A lid that popped open. Subtitles burned into the shot. A
+              hand that read as a man&rsquo;s. Each one was caught frame by frame and fixed before
+              the ad went out.
+            </p>
+
+            <p className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
+              <Link href="/work/the-last-can" className={linkInv}>
+                The full case study →
+              </Link>
+              <a href={breakdown.instagram} target="_blank" rel="noopener" className={linkInv}>
+                On Instagram ↗
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 6. What we make. Four offers a buyer can hold in their head. ── */}
+      <section className="py-[clamp(4.5rem,9vw,8rem)]">
+        <div className="shell">
+          <SectionHead
+            eyebrow="What we make"
+            title="Four kinds of work, one standard."
+            intro={
+              <p>
+                Pick the one closest to your brief. Each comes with the same locked canon, the same
+                finish and every cut you need to run it.
+              </p>
+            }
+          />
+
+          <div className="border-rule bg-rule mt-14 grid gap-px border sm:grid-cols-2 xl:grid-cols-4">
             {sortedOffers.map((offer) => (
               <Link
                 key={offer.slug}
                 href={offer.url}
-                className="group flex flex-col gap-5 bg-paper-2 p-7 transition-colors duration-300 hover:bg-paper"
+                className="group bg-paper hover:bg-paper-2 flex flex-col gap-5 p-7 transition-colors duration-300"
               >
                 <h3 className="font-display text-[clamp(1.25rem,2vw,1.625rem)] leading-tight font-medium tracking-[-0.02em]">
                   {offer.name}
                 </h3>
-                <p className="text-[0.9375rem] leading-[1.6] text-ink-2">{offer.shortDesc}</p>
+                <p className="text-ink-2 text-[0.9375rem] leading-[1.6]">{offer.shortDesc}</p>
                 <p className="mt-auto">
                   <span className="label-mono text-ink-3">Proof</span>
-                  <span className="mt-2 block text-[0.9375rem] text-ink">{offer.proof}</span>
+                  <span className="text-ink mt-2 block text-[0.9375rem]">{offer.proof}</span>
                 </p>
                 <span className="label-mono text-ink group-hover:text-naadan-ink">
                   What this includes →
@@ -151,9 +262,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── How we work. The pipeline genuinely is a sequence, so it is
-             numbered. Nothing else on this site is. ───────────────────── */}
-      <section className="relative isolate overflow-hidden bg-plate py-[clamp(4.5rem,9vw,8rem)] text-ink-inv">
+      {/* ── 7. How we work. The pipeline genuinely is a sequence, so it is
+             numbered. ──────────────────────────────────────────────────── */}
+      <section className="bg-plate text-ink-inv relative isolate overflow-hidden py-[clamp(4.5rem,9vw,8rem)]">
         <Image
           src="/media/studio-pipeline.jpg"
           alt=""
@@ -162,41 +273,40 @@ export default function HomePage() {
           quality={62}
           className="object-cover opacity-25"
         />
-        <div className="absolute inset-0 bg-plate/72" />
+        <div className="bg-plate/72 absolute inset-0" />
         <div className="shell relative">
           <SectionHead
             invert
-            eyebrow="How we work"
-            title="Canon first. Then the frames."
+            eyebrow="Working with us"
+            title="From your first message to delivery."
             intro={
               <p>
-                Four steps from your first message to delivery — published, because the unstated
-                worry behind &ldquo;WhatsApp only&rdquo; is whether there is a studio behind the
-                phone.
+                Four steps, written down, because the real question behind a WhatsApp number is
+                whether there is a studio behind the phone.
               </p>
             }
           />
 
-          <ol className="mt-14 grid gap-px border border-rule-inv bg-[rgb(251_250_247/0.14)] md:grid-cols-2 lg:grid-cols-4">
+          <ol className="border-rule-inv mt-14 grid gap-px border bg-[rgb(251_250_247/0.14)] md:grid-cols-2 lg:grid-cols-4">
             {process.map((p) => (
               <li key={p.step} className="bg-plate p-7">
                 <span className="label-mono text-naadan">{p.step}</span>
-                <h3 className="mt-4 font-display text-[1.125rem] font-medium">{p.title}</h3>
-                <p className="mt-2.5 text-[0.9375rem] leading-[1.6] text-ink-inv-2">{p.body}</p>
+                <h3 className="font-display mt-4 text-[1.125rem] font-medium">{p.title}</h3>
+                <p className="text-ink-inv-2 mt-2.5 text-[0.9375rem] leading-[1.6]">{p.body}</p>
               </li>
             ))}
           </ol>
 
-          <div className="mt-16 border-t border-rule-inv pt-12">
+          <div className="border-rule-inv mt-16 border-t pt-12">
             <p className="label-mono text-ink-inv-3">Before you have to ask</p>
             <ObjectionList
               invert
               ids={topFourObjections.map((o) => o.id)}
-              className="mt-6 border-rule-inv bg-rule-inv"
+              className="border-rule-inv bg-rule-inv mt-6"
             />
             <Link
               href="/studio#working-with-us"
-              className="label-mono mt-6 inline-block text-ink-inv underline decoration-naadan underline-offset-4"
+              className="label-mono text-ink-inv decoration-naadan mt-6 inline-block underline underline-offset-4"
             >
               Everything else we get asked →
             </Link>
@@ -204,29 +314,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── The close. ──────────────────────────────────────────────────── */}
+      {/* ── 8. The close. ───────────────────────────────────────────────── */}
       <section className="shell py-[clamp(4.5rem,9vw,8rem)]">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
           <SectionHead
             eyebrow="Start here"
-            title="Bring the problem, not the shot list."
+            title="Have a song, a story or a product? Tell us about it."
             intro={
               <p>
-                We are bought for working out what the film should say. That is the first question
-                we will ask, so it may as well be the first thing you tell us.
+                Say what it is, who it is for and when you need it. The first thing we will ask is
+                what the film should make people feel, so start there if you can.
               </p>
             }
           />
           <div>
             <div className="flex flex-wrap gap-2.5">
               <WhatsAppCta surface="hero" size="lg" />
-              <Link href="/start" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+              <Link
+                href="/start"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+              >
                 Send a brief
               </Link>
             </div>
             <WhatsAppHelper className="mt-4" />
-            <p className="mt-8 max-w-[46ch] border-t border-rule pt-6 text-[0.875rem] leading-relaxed text-ink-3">
-              {site.base} · working globally · {site.languages.join(", ")}
+            <p className="text-ink-2 mt-3 text-[0.9375rem]">
+              Prefer email?{" "}
+              <a
+                href={emailHref()}
+                className="decoration-naadan hover:text-ink underline underline-offset-4"
+                translate="no"
+              >
+                {site.email}
+              </a>
+            </p>
+            <p className="border-rule text-ink-3 mt-8 max-w-[46ch] border-t pt-6 text-[0.875rem] leading-relaxed">
+              Working across India and worldwide · {site.languages.join(", ")}
             </p>
           </div>
         </div>

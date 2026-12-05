@@ -8,8 +8,8 @@
  * this moves them aside for the duration of the build and puts them back
  * afterwards, so the same repo still deploys in full to a Node host.
  *
- * In their place /start becomes a real page that sends people to WhatsApp,
- * which is where briefs are handled anyway, so no internal link 404s.
+ * In their place /start becomes a real page that sends people to WhatsApp or
+ * email, which is where briefs are handled anyway, so no internal link 404s.
  *
  * What is lost on Pages, and is documented in docs/DEPLOY.md:
  *   · the brief form, file uploads and the admin page
@@ -34,17 +34,18 @@ const REDIRECTS = [
   ["portfolio", "/work/"],
   ["blog", "/journal/"],
   ["work/kulachal", "/work/colachel-anthem/"],
+  ["services/content-engines", "/services/brand-films/"],
 ];
 
 const STATIC_START = `import Link from "next/link";
 import { WhatsAppCta, WhatsAppHelper } from "@/components/site/whatsapp-cta";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { EmailCta } from "@/components/site/email-cta";
 import { process as studioProcess } from "@/lib/objections";
+import { site } from "@/lib/site";
 
 export const metadata = {
   title: "Send a brief",
-  description: "Tell us what you are trying to say. Briefs are taken on WhatsApp.",
+  description: "Tell us what you are trying to say. Briefs are taken on WhatsApp or by email.",
   robots: { index: false, follow: true },
   alternates: { canonical: "/start" },
 };
@@ -57,8 +58,9 @@ export default function StartPage() {
         Tell us what you are trying to say.
       </h1>
       <p className="mt-6 max-w-[54ch] text-[1.0625rem] leading-[1.62] text-ink-2">
-        Not the deliverable — the thing you actually want understood. Send it on WhatsApp and you
-        are talking to the person who will direct it, not to a form.
+        Not the deliverable — the thing you actually want understood. Send it on WhatsApp, or email
+        it if you would rather write it down. Either way you are talking to the person who will
+        direct it, not to a form.
       </p>
       <p className="mt-5 max-w-[54ch] text-[0.9375rem] leading-relaxed text-ink-2">
         Useful to include: who the brand is and what it stands for, who is watching, what you want
@@ -67,11 +69,21 @@ export default function StartPage() {
 
       <div className="mt-9 flex flex-wrap gap-2.5">
         <WhatsAppCta surface="hero" size="lg" />
-        <Link href="/work" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
-          See the work
-        </Link>
+        <EmailCta surface="start" subject="A brief for AImaginist Studio" />
       </div>
       <WhatsAppHelper className="mt-4" />
+      <p className="label-mono mt-2 text-ink-3">
+        Email ·{" "}
+        <span className="select-all tracking-[0.06em] normal-case" translate="no">
+          {site.email}
+        </span>
+      </p>
+      <Link
+        href="/work"
+        className="label-mono mt-8 inline-block underline decoration-naadan underline-offset-4"
+      >
+        See the work first →
+      </Link>
 
       <div className="mt-16 border-t border-rule pt-10">
         <p className="label-mono text-ink-3">What happens next</p>

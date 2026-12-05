@@ -30,11 +30,10 @@ export function organizationSchema() {
     },
     address: {
       "@type": "PostalAddress",
-      addressRegion: site.addressRegion,
       addressCountry: site.addressCountry,
     },
     areaServed: ["IN", "AE", "SA", "QA", "OM", "KW", "BH", "GB", "US"],
-    knowsLanguage: ["ml", "ta", "en"],
+    knowsLanguage: ["ta", "ml", "en"],
     sameAs,
     ...(whatsappConfigured
       ? {
@@ -43,7 +42,7 @@ export function organizationSchema() {
               "@type": "ContactPoint",
               contactType: "sales",
               telephone: `+${whatsappNumber}`,
-              availableLanguage: ["Malayalam", "Tamil", "English"],
+              availableLanguage: ["Tamil", "Malayalam", "English"],
               url: `https://wa.me/${whatsappNumber}`,
             },
           ],
@@ -73,14 +72,13 @@ export function localBusinessSchema() {
     name: site.name,
     description: site.entityDescription,
     url: `${site.url}/studio`,
-    image: `${site.url}/media/hero-poster.jpg`,
+    image: `${site.url}/media/hero-reel-poster.jpg`,
     address: {
       "@type": "PostalAddress",
-      addressRegion: site.addressRegion,
       addressCountry: site.addressCountry,
     },
     ...(whatsappConfigured ? { telephone: `+${whatsappNumber}` } : {}),
-    knowsLanguage: ["ml", "ta", "en"],
+    knowsLanguage: ["ta", "ml", "en"],
     sameAs,
   };
 }
@@ -96,17 +94,14 @@ export function personSchema() {
     knowsAbout: [
       "AI-native animation production",
       "Character canon and continuity",
-      "Malayalam-language film production",
+      "Tamil- and Malayalam-language film production",
+      "AI music video production",
       "Colour grading for animated series",
     ],
   };
 }
 
-export function serviceSchema(offer: {
-  name: string;
-  shortDesc: string;
-  url: string;
-}) {
+export function serviceSchema(offer: { name: string; shortDesc: string; url: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -116,7 +111,7 @@ export function serviceSchema(offer: {
     url: `${site.url}${offer.url}`,
     provider: { "@id": `${site.url}/#organization` },
     areaServed: ["IN", "AE", "GB", "US"],
-    availableLanguage: ["Malayalam", "Tamil", "English"],
+    availableLanguage: ["Tamil", "Malayalam", "English"],
   };
 }
 

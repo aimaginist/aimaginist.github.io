@@ -34,6 +34,8 @@ async function redirects() {
     { source: "/blog", destination: "/journal", permanent: true },
     { source: "/blog/:slug", destination: "/journal/:slug", permanent: true },
     { source: "/services/:slug/faq", destination: "/services/:slug", permanent: true },
+    /* 5 Dec 2026: content engines folded into brand films; music videos took its place. */
+    { source: "/services/content-engines", destination: "/services/brand-films", permanent: true },
   ];
 }
 

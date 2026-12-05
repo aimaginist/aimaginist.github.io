@@ -48,7 +48,11 @@ export function WhatsAppCta({
      WhatsApp's mark or its green. Borrowing a channel's identity for a
      button that does not open that channel is the kind of small dishonesty
      §6 spends the whole site avoiding. */
-  const resolved = whatsappConfigured ? variant : variant === "whatsapp" ? fallbackVariant : variant;
+  const resolved = whatsappConfigured
+    ? variant
+    : variant === "whatsapp"
+      ? fallbackVariant
+      : variant;
   return (
     <a
       href={href}
@@ -88,13 +92,14 @@ export function WhatsAppHelper({
       Opens WhatsApp Web or the desktop app
       {site.responseHours ? <> · {site.responseHours}</> : null}
       {showNumber ? (
-        <>
+        /* The separator hides with the number, so phones do not end on "·". */
+        <span className="hidden sm:inline">
           {" "}
           ·{" "}
-          <span className="hidden select-all tracking-[0.12em] sm:inline" translate="no">
+          <span className="tracking-[0.12em] select-all" translate="no">
             {whatsappDisplay}
           </span>
-        </>
+        </span>
       ) : null}
     </p>
   );

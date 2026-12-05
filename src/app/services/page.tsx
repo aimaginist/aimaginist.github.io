@@ -12,7 +12,7 @@ import { jsonLd, faqSchema, breadcrumbSchema } from "@/lib/schema";
 export const metadata = {
   title: "Services",
   description:
-    "Four ways of telling a story: brand films and campaigns, characters and series, content engines, and digital experiences. Engagement models and the questions buyers actually ask — answered in one or two sentences each.",
+    "Four ways of telling a story: music videos, series and micro-dramas, brand films and ads, and websites. Engagement models and the questions buyers actually ask — answered in one or two sentences each.",
   alternates: { canonical: "/services" },
 };
 
@@ -44,9 +44,9 @@ export default function ServicesIndex() {
           intro={
             <>
               <p>
-                Four offers you can hold in your head. Everything else — localisation, native
-                voice, colour and mix, finishing — is a capability inside one of them rather than
-                a separate line on a menu.
+                Four offers you can hold in your head. Everything else — localisation, native voice,
+                colour and mix, finishing — is a capability inside one of them rather than a
+                separate line on a menu.
               </p>
               <p>
                 Frame each one as a way of telling a story rather than a media format. The
@@ -58,32 +58,32 @@ export default function ServicesIndex() {
       </div>
 
       <div className="shell">
-        <div className="grid gap-px border border-rule bg-rule sm:grid-cols-2 xl:grid-cols-4">
+        <div className="border-rule bg-rule grid gap-px border sm:grid-cols-2 xl:grid-cols-4">
           {sorted.map((o) => (
             <Link
               key={o.slug}
               href={o.url}
-              className="group flex flex-col gap-6 bg-paper p-7 transition-colors duration-300 hover:bg-paper-2"
+              className="group bg-paper hover:bg-paper-2 flex flex-col gap-6 p-7 transition-colors duration-300"
             >
               <div>
                 <h2 className="font-display text-[clamp(1.375rem,2.2vw,1.75rem)] leading-tight font-medium tracking-[-0.02em]">
                   {o.name}
                 </h2>
-                <p className="mt-4 text-[0.9375rem] leading-[1.6] text-ink-2">{o.shortDesc}</p>
+                <p className="text-ink-2 mt-4 text-[0.9375rem] leading-[1.6]">{o.shortDesc}</p>
               </div>
 
-              <p className="border-l-2 border-naadan pl-4 font-display text-[0.9375rem] leading-[1.5] text-ink">
+              <p className="border-naadan font-display text-ink border-l-2 pl-4 text-[0.9375rem] leading-[1.5]">
                 {o.storyFraming}
               </p>
 
-              <dl className="mt-auto space-y-3 border-t border-rule pt-5">
+              <dl className="border-rule mt-auto space-y-3 border-t pt-5">
                 <div>
                   <dt className="label-mono text-ink-3">Proof</dt>
                   <dd className="mt-1.5 text-[0.9375rem]">{o.proof}</dd>
                 </div>
                 <div>
                   <dt className="label-mono text-ink-3">Typical timeline</dt>
-                  <dd className="mt-1.5 text-[0.9375rem] text-ink-2">{o.typicalTimeline}</dd>
+                  <dd className="text-ink-2 mt-1.5 text-[0.9375rem]">{o.typicalTimeline}</dd>
                 </div>
               </dl>
 
@@ -108,15 +108,15 @@ export default function ServicesIndex() {
               </p>
             }
           />
-          <div className="mt-12 grid gap-px border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
+          <div className="border-rule bg-rule mt-12 grid gap-px border sm:grid-cols-2 lg:grid-cols-4">
             {engagementModels.map((m) => (
-              <div key={m.id} className="flex flex-col gap-3 bg-paper-2 p-7">
+              <div key={m.id} className="bg-paper-2 flex flex-col gap-3 p-7">
                 {m.tag ? <span className="label-mono text-naadan-ink">{m.tag}</span> : null}
                 <h3 className="font-display text-[1.25rem] font-medium tracking-[-0.015em]">
                   {m.name}
                 </h3>
-                <p className="text-[0.9375rem] leading-[1.6] text-ink-2">{m.body}</p>
-                <p className="mt-auto pt-3 text-[0.8125rem] leading-relaxed text-ink-3">
+                <p className="text-ink-2 text-[0.9375rem] leading-[1.6]">{m.body}</p>
+                <p className="text-ink-3 mt-auto pt-3 text-[0.8125rem] leading-relaxed">
                   {m.forWho}
                 </p>
               </div>
@@ -138,12 +138,11 @@ export default function ServicesIndex() {
           }
         />
         <GradeStrip className="mt-10" />
-        <p className="mt-6 max-w-[68ch] text-[0.9375rem] leading-relaxed text-ink-3">
+        <p className="text-ink-3 mt-6 max-w-[68ch] text-[0.9375rem] leading-relaxed">
           Our six named grades. Every scene is graded to one of them and the name is written on the
           shot, which is why a note back reads &ldquo;this is marked Backwater Gold and it is
           not&rdquo; rather than &ldquo;can it be warmer&rdquo;.
         </p>
-
       </section>
 
       {/* §6 — the full objection stack, and the FAQPage schema above. */}
@@ -168,10 +167,10 @@ export default function ServicesIndex() {
       <section className="shell py-[clamp(4rem,8vw,7rem)]">
         <div className="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-20">
           <div>
-            <h2 className="max-w-[18ch] font-display text-[clamp(1.75rem,4vw,3rem)] leading-[1.04] font-light tracking-[-0.03em]">
+            <h2 className="font-display max-w-[18ch] text-[clamp(1.75rem,4vw,3rem)] leading-[1.04] font-light tracking-[-0.03em]">
               Not sure which of the four you need?
             </h2>
-            <p className="mt-5 max-w-[46ch] text-[0.9375rem] leading-relaxed text-ink-2">
+            <p className="text-ink-2 mt-5 max-w-[46ch] text-[0.9375rem] leading-relaxed">
               Describe the problem rather than the deliverable and we will tell you. It is usually
               obvious inside one message — and occasionally the answer is that you do not need us.
             </p>
@@ -179,7 +178,10 @@ export default function ServicesIndex() {
           <div>
             <div className="flex flex-wrap gap-2.5">
               <WhatsAppCta surface="offer" size="lg" />
-              <Link href="/start" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+              <Link
+                href="/start"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+              >
                 Send a brief
               </Link>
             </div>

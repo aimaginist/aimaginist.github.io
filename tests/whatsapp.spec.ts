@@ -1,6 +1,5 @@
 import { test, expect, GOTO } from "./fixtures";
 
-
 /**
  * §10, §22 — every WhatsApp link must open with correct, context-aware
  * prefilled text, and the number must be copyable where the link may be
@@ -12,7 +11,11 @@ const configured = Boolean(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
 test.describe("WhatsApp CTAs", () => {
   test("the home hero offers a contact route with the right label", async ({ page }) => {
     await page.goto("/", GOTO);
-    const cta = page.getByRole("link", { name: /message aimaginist studio on whatsapp|send aimaginist studio a brief/i }).first();
+    const cta = page
+      .getByRole("link", {
+        name: /message aimaginist studio on whatsapp|send aimaginist studio a brief/i,
+      })
+      .first();
     await expect(cta).toBeVisible();
   });
 
@@ -42,9 +45,9 @@ test.describe("WhatsApp CTAs", () => {
     /* Assert across every WhatsApp link on the page rather than the first one.
        The nav carries its own generic prefill and sits earlier in the DOM, so
        "the first link" is not the thing this requirement is about. */
-    const hrefs = await page.locator('a[href*="wa.me"], a[href="/start"]').evaluateAll(
-      (nodes) => nodes.map((n) => n.getAttribute("href") ?? ""),
-    );
+    const hrefs = await page
+      .locator('a[href*="wa.me"], a[href="/start"]')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href") ?? ""));
     expect(hrefs.length).toBeGreaterThan(0);
 
     if (configured) {
@@ -60,12 +63,17 @@ test.describe("WhatsApp CTAs", () => {
     }
   });
 
-  test("no email CTA, mailto, scheduler or contact page exists anywhere", async ({ page }) => {
+  test("every mailto is the studio inbox; no scheduler, dial link or contact page", async ({
+    page,
+  }) => {
     for (const path of ["/", "/work", "/services", "/studio", "/journal", "/start"]) {
       await page.goto(path, GOTO);
-      /* mailto is permitted only on the legal pages, where a written contact
-         address is legally required. */
-      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+      /* Founder, 5 Dec 2026: email is the written route beside WhatsApp.
+         Every mailto must go to the one studio inbox and nowhere else. */
+      const mailtos = await page
+        .locator('a[href^="mailto:"]')
+        .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href") ?? ""));
+      for (const href of mailtos) expect(href.startsWith("mailto:hello@aimaginist.in")).toBe(true);
       await expect(page.locator('a[href*="calendly"], a[href*="cal.com"]')).toHaveCount(0);
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
     }
@@ -75,7 +83,14 @@ test.describe("WhatsApp CTAs", () => {
     expect(res?.status()).toBeLessThan(400);
   });
 
-  test("the legal pages are the only place email appears", async ({ page }) => {
+  test("the footer offers email beside WhatsApp, with the address as text", async ({ page }) => {
+    await page.goto("/", GOTO);
+    const footer = page.locator("footer");
+    await expect(footer.locator('a[href^="mailto:hello@aimaginist.in"]').first()).toBeVisible();
+    await expect(footer.getByText("hello@aimaginist.in").first()).toBeVisible();
+  });
+
+  test("the legal pages carry the written contact address", async ({ page }) => {
     await page.goto("/legal/privacy", GOTO);
     await expect(page.locator('a[href^="mailto:"]').first()).toBeVisible();
   });

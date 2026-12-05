@@ -48,9 +48,10 @@ scripts/                            screenshot helpers for case study imagery
 
 ## Two rules that are easy to break
 
-**WhatsApp is the only contact channel the site surfaces.** No `mailto:`, no
-contact form that emails, no scheduler, no chat widget. The number lives in
-`src/lib/whatsapp.ts` and nowhere else.
+**WhatsApp first, email second.** WhatsApp is the main CTA; since 5 Dec 2026
+briefs are also taken by email at `hello@aimaginist.in` (`site.email`, links
+built by `src/lib/email.ts`). Still no contact form that emails, no scheduler,
+no chat widget. The number lives in `src/lib/whatsapp.ts` and nowhere else.
 
 **Never publish a figure the founder has not confirmed.** Missing numbers render
 as a visible pending state and get a line in `TODO.md`. There is a

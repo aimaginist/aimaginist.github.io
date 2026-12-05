@@ -1,12 +1,33 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { work, offers } from "#content";
-import { SectionHead, WorkCard, ClientStrip } from "@/components/site/pieces";
+import { SectionHead, WorkCard } from "@/components/site/pieces";
 import { Reveal } from "@/components/site/reveal";
 import { WorkFilter } from "@/components/site/work-filter";
 import { cn } from "@/lib/utils";
-import { clients } from "@/lib/clients";
+import { site } from "@/lib/site";
 import { jsonLd, breadcrumbSchema } from "@/lib/schema";
+
+const instagram = [
+  {
+    href: site.socials.instagramFilms,
+    name: "Nool Films",
+    handle: "@noolfilms",
+    note: "Micro-drama-style reels, PLANET Z and motion graphics.",
+  },
+  {
+    href: site.socials.instagramMusic,
+    name: "Tamil Pattu",
+    handle: "@aruntamilpattu",
+    note: "Reels cut from the Tamil Pattu music videos.",
+  },
+  {
+    href: site.socials.instagramIp,
+    name: "Kuttappan",
+    handle: "@kuttappan.official",
+    note: "The animated series, in shorts.",
+  },
+];
 
 export const metadata = {
   title: "Work",
@@ -58,9 +79,9 @@ export default function WorkIndex() {
           }
         />
 
-        <div className="mt-12 flex flex-col gap-4 border-y border-rule py-5">
+        <div className="border-rule mt-12 flex flex-col gap-4 border-y py-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="label-mono mr-2 text-ink-3">Offer</span>
+            <span className="label-mono text-ink-3 mr-2">Offer</span>
             <Link href="/work" className={chip} data-chip="offer:" aria-current="true">
               All
             </Link>
@@ -68,18 +89,28 @@ export default function WorkIndex() {
               .slice()
               .sort((a, b) => a.order - b.order)
               .map((o) => (
-                <Link key={o.slug} href={`/work?offer=${o.slug}`} className={chip} data-chip={`offer:${o.slug}`}>
+                <Link
+                  key={o.slug}
+                  href={`/work?offer=${o.slug}`}
+                  className={chip}
+                  data-chip={`offer:${o.slug}`}
+                >
                   {o.name}
                 </Link>
               ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="label-mono mr-2 text-ink-3">Format</span>
+            <span className="label-mono text-ink-3 mr-2">Format</span>
             <Link href="/work" className={chip} data-chip="format:" aria-current="true">
               All
             </Link>
             {allFormats.map((f) => (
-              <Link key={f} href={`/work?format=${encodeURIComponent(f)}`} className={chip} data-chip={`format:${f}`}>
+              <Link
+                key={f}
+                href={`/work?format=${encodeURIComponent(f)}`}
+                className={chip}
+                data-chip={`format:${f}`}
+              >
                 {f}
               </Link>
             ))}
@@ -106,13 +137,9 @@ export default function WorkIndex() {
           ))}
         </div>
 
-        <div
-          data-work-empty
-          hidden
-          className="border border-rule bg-paper-2 p-10 text-center"
-        >
+        <div data-work-empty hidden className="border-rule bg-paper-2 border p-10 text-center">
           <p className="font-display text-[1.25rem]">Nothing under that combination yet.</p>
-          <p className="mt-3 text-[0.9375rem] text-ink-2">
+          <p className="text-ink-2 mt-3 text-[0.9375rem]">
             Clear the filters to see everything, or tell us what you are looking for.
           </p>
           <Link href="/work" className="label-mono mt-6 inline-block underline underline-offset-4">
@@ -120,8 +147,28 @@ export default function WorkIndex() {
           </Link>
         </div>
 
-        <Reveal className="mt-20 border-t border-rule pt-10">
-          <ClientStrip clients={clients} />
+        {/* Founder, 5 Dec 2026: the three Instagram accounts carry the reels,
+            motion graphics and micro-drama-style work that has no case study. */}
+        <Reveal className="border-rule mt-20 border-t pt-10">
+          <p className="label-mono text-ink-3">More on Instagram</p>
+          <ul className="border-rule bg-rule mt-6 grid gap-px border sm:grid-cols-3">
+            {instagram.map((a) => (
+              <li key={a.href} className="bg-paper">
+                <a
+                  href={a.href}
+                  target="_blank"
+                  rel="me noopener"
+                  className="hover:bg-paper-2 block h-full p-6 transition-colors duration-200"
+                >
+                  <span className="font-display block text-[1.0625rem] font-medium">{a.name}</span>
+                  <span className="label-mono text-ink-3 mt-1.5 block normal-case">{a.handle}</span>
+                  <span className="text-ink-2 mt-3 block text-[0.9375rem] leading-relaxed">
+                    {a.note}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </Reveal>
       </div>
     </>

@@ -40,14 +40,16 @@ const malayalam = Anek_Malayalam({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "AImaginist Studio — animation and film studio in Kerala",
+    default: "AImaginist Studio — AI film and animation studio",
     template: "%s · AImaginist Studio",
   },
   /* §2 — the one-paragraph public version, verbatim, trimmed only to fit. */
   description: site.entityDescription,
   applicationName: site.name,
   keywords: [
-    "animation studio Kerala",
+    "AI film studio India",
+    "AI music video production",
+    "Tamil AI music video",
     "Malayalam animation studio",
     "AI animation studio India",
     "animated brand film India",
@@ -62,7 +64,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     locale: "en_IN",
     url: site.url,
-    title: "AImaginist Studio — animation and film studio in Kerala",
+    title: "AImaginist Studio — AI film and animation studio",
     description: site.entityDescription,
   },
   twitter: { card: "summary_large_image", creator: "@AImaginistLab" },
@@ -91,7 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper"
+          className="focus:bg-ink focus:text-paper sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:px-5 focus:py-3"
         >
           Skip to content
         </a>

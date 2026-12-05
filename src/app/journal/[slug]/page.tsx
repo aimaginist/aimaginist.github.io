@@ -67,23 +67,23 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
             </Link>
           </p>
           {/* §15.6 — the H1 is the question a human would actually type. */}
-          <h1 className="mt-6 max-w-[22ch] font-display text-[clamp(2rem,4.8vw,3.75rem)] leading-[1.02] font-light tracking-[-0.032em]">
+          <h1 className="font-display mt-6 max-w-[22ch] text-[clamp(2rem,4.8vw,3.75rem)] leading-[1.02] font-light tracking-[-0.032em]">
             {post.question}
           </h1>
 
           {/* §15.6 — the direct answer, in the first breath. This is the
               paragraph an assistant lifts, so nothing precedes it. */}
-          <p className="mt-8 max-w-[62ch] border-l-2 border-naadan pl-6 text-[clamp(1.0625rem,1.6vw,1.25rem)] leading-[1.55] text-ink">
+          <p className="border-naadan text-ink mt-8 max-w-[62ch] border-l-2 pl-6 text-[clamp(1.0625rem,1.6vw,1.25rem)] leading-[1.55]">
             {post.directAnswer}
           </p>
 
-          <p className="label-mono mt-8 text-ink-3">
+          <p className="label-mono text-ink-3 mt-8">
             Published {formatDate(post.publishedAt)}
             {post.updatedAt !== post.publishedAt ? (
               <> · Last updated {formatDate(post.updatedAt)}</>
             ) : null}{" "}
             ·{" "}
-            <Link href="/studio" className="underline underline-offset-4 hover:text-ink">
+            <Link href="/studio" className="hover:text-ink underline underline-offset-4">
               {post.author}
             </Link>
             {post.language === "ml" ? " · മലയാളം" : null}
@@ -92,7 +92,7 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
 
         {post.image ? (
           <div className="shell pb-[clamp(2rem,4vw,3rem)]">
-            <div className="frame-marks relative aspect-[16/9] overflow-hidden bg-plate text-ink-inv">
+            <div className="frame-marks bg-plate text-ink-inv relative aspect-[16/9] overflow-hidden">
               <Image
                 src={post.image}
                 alt={post.imageAlt ?? ""}
@@ -114,13 +114,13 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
             <h2 className="font-display text-[clamp(1.375rem,2.6vw,1.875rem)] leading-tight font-light tracking-[-0.025em]">
               Questions people ask about this
             </h2>
-            <dl className="mt-8 grid gap-px border border-rule bg-rule sm:grid-cols-2">
+            <dl className="border-rule bg-rule mt-8 grid gap-px border sm:grid-cols-2">
               {post.faqs.map((f) => (
-                <div key={f.question} className="flex flex-col gap-3 bg-paper p-6 lg:p-7">
+                <div key={f.question} className="bg-paper flex flex-col gap-3 p-6 lg:p-7">
                   <dt className="font-display text-[1.0625rem] leading-snug font-medium tracking-[-0.01em]">
                     {f.question}
                   </dt>
-                  <dd className="text-[0.9375rem] leading-[1.6] text-ink-2">{f.answer}</dd>
+                  <dd className="text-ink-2 text-[0.9375rem] leading-[1.6]">{f.answer}</dd>
                 </div>
               ))}
             </dl>
@@ -131,19 +131,18 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
       {/* §15.2 — the journal speaks to a different reader on a different
           surface. Its job is authority. The sales register stays on /services,
           so the handoff here is one quiet line, not a pitch. */}
-      <section className="shell border-t border-rule py-[clamp(3rem,6vw,5rem)]">
+      <section className="shell border-rule border-t py-[clamp(3rem,6vw,5rem)]">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
           <div>
             <p className="label-mono text-ink-3">Who wrote this</p>
-            <p className="mt-4 max-w-[52ch] text-[0.9375rem] leading-[1.65] text-ink-2">
-              {post.author} is {site.founderRole.toLowerCase()} at {site.name}, a{" "}
-              {site.base.split(",")[0]}-based animation and film studio working in{" "}
-              {site.languages.join(", ")}. Everything above comes out of our own productions rather
-              than out of a survey.
+            <p className="text-ink-2 mt-4 max-w-[52ch] text-[0.9375rem] leading-[1.65]">
+              {post.author} is {site.founderRole.toLowerCase()} at {site.name}, an AI-native film
+              and animation studio working in {site.languages.join(", ")}. Everything above comes
+              out of our own productions rather than out of a survey.
             </p>
             <Link
               href="/studio"
-              className="label-mono mt-5 inline-block underline decoration-naadan underline-offset-4"
+              className="label-mono decoration-naadan mt-5 inline-block underline underline-offset-4"
             >
               About the studio →
             </Link>
@@ -157,7 +156,7 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
                     <li key={o.slug}>
                       <Link
                         href={o.url}
-                        className="font-display text-[1.0625rem] underline decoration-naadan underline-offset-4"
+                        className="font-display decoration-naadan text-[1.0625rem] underline underline-offset-4"
                       >
                         {o.name}
                       </Link>

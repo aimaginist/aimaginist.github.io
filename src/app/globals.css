@@ -51,9 +51,11 @@
   --color-grade-night: #2e3e52;
 
   /* ── type ─────────────────────────────────────────────────────── */
-  --font-display: var(--font-funnel-display), "Funnel Display", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-funnel-display), "Funnel Display", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-funnel-sans), "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:
+    var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-malayalam: var(--font-anek), "Anek Malayalam", ui-sans-serif, sans-serif;
 
   /* ── motion ───────────────────────────────────────────────────── */
@@ -95,7 +97,9 @@
     color: var(--color-paper);
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     text-wrap: balance;
   }
 
@@ -104,16 +108,25 @@
   }
 
   /* Lenis owns the scroll when it is mounted. */
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  .lenis.lenis-stopped { overflow: hidden; }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
 }
 
 @layer components {
   /* The nav's two states, decided in CSS so they are right on first paint and
      right with JavaScript disabled. A page that opens on a plate inverts the
      nav until the plate has scrolled past. */
-  [data-site-nav] { color: var(--color-ink); }
+  [data-site-nav] {
+    color: var(--color-ink);
+  }
   body:has([data-plate-hero]) [data-site-nav]:not([data-scrolled]):not([data-menu-open]) {
     color: var(--color-ink-inv);
   }
@@ -205,9 +218,16 @@
     margin-block: 1rem;
     max-width: 68ch;
   }
-  .prose-editorial :is(ul, ol) { padding-left: 1.25rem; }
-  .prose-editorial li { margin-block: 0.4rem; }
-  .prose-editorial :is(strong, b) { color: var(--color-ink); font-weight: 600; }
+  .prose-editorial :is(ul, ol) {
+    padding-left: 1.25rem;
+  }
+  .prose-editorial li {
+    margin-block: 0.4rem;
+  }
+  .prose-editorial :is(strong, b) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
   .prose-editorial a {
     color: var(--color-ink);
     text-decoration: underline;
@@ -224,7 +244,9 @@
     letter-spacing: -0.02em;
     color: var(--color-ink);
   }
-  .prose-editorial figure { margin-block: 2rem; }
+  .prose-editorial figure {
+    margin-block: 2rem;
+  }
   .prose-editorial figcaption {
     font-family: var(--font-mono);
     font-size: 0.625rem;
@@ -233,14 +255,32 @@
     color: var(--color-ink-3);
     margin-top: 0.625rem;
   }
-  .prose-editorial img { width: 100%; height: auto; display: block; }
+  .prose-editorial img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hero: a film's still fading in when the reel is not playing. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

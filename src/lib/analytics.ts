@@ -15,12 +15,14 @@ declare global {
 
 export type TrackedEvent =
   | "whatsapp_click"
+  | "email_click"
   | "brief_started"
   | "brief_step"
   | "brief_submitted"
   | "brief_failed"
   | "grade_changed"
-  | "reel_played";
+  | "reel_played"
+  | "reel_chapter";
 
 export function track(event: TrackedEvent, props?: Record<string, string | number>) {
   if (typeof window === "undefined") return;

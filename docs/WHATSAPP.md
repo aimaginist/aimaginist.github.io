@@ -1,8 +1,13 @@
 # WhatsApp
 
-§10 is a hard requirement: **WhatsApp is the only communication channel the site
-surfaces.** No email CTA, no `mailto:`, no contact form that emails us, no
-Calendly, no chat widget, no phone-dial link, no `/contact` page.
+§10, as changed by the founder on 5 Dec 2026: **WhatsApp is the main channel,
+and email (`hello@aimaginist.in`) is the written route beside it.** Still no
+contact form that emails us, no Calendly, no chat widget, no phone-dial link, no
+`/contact` page.
+
+Since 5 Dec 2026 the number is `+91 93853 89220` (set as `919385389220`), and
+replies run `9 AM–9 PM IST, every day`. Both are GitHub repository variables
+(`docs/DEPLOY.md`), and the WhatsApp Business away message must match the hours.
 
 This is a positioning choice, not a limitation. It is how business gets done in
 the wedge market, it is instant, and it removes the dead-air gap of "I sent an
@@ -40,14 +45,14 @@ https://wa.me/<number>?text=<urlencoded prefill>
 
 ### Prefills, by surface
 
-| Surface | Message |
-|---|---|
-| Home hero | Hi AImaginist — I saw your site and I'd like to talk about a project. |
-| Offer page | Hi AImaginist — I'm interested in *[Offer name]*. |
-| Case study | Hi AImaginist — I saw the *[Case study]* work. I have something similar in mind. |
-| Journal | Hi AImaginist — I read *[post]* and I'd like to talk. |
-| Nav / footer / floating | Hi AImaginist — I'd like to start a conversation. |
-| `/start` confirmation | Hi AImaginist — I just sent a brief for *[project]*. |
+| Surface                 | Message                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| Home hero               | Hi AImaginist — I saw your site and I'd like to talk about a project.            |
+| Offer page              | Hi AImaginist — I'm interested in _[Offer name]_.                                |
+| Case study              | Hi AImaginist — I saw the _[Case study]_ work. I have something similar in mind. |
+| Journal                 | Hi AImaginist — I read _[post]_ and I'd like to talk.                            |
+| Nav / footer / floating | Hi AImaginist — I'd like to start a conversation.                                |
+| `/start` confirmation   | Hi AImaginist — I just sent a brief for _[project]_.                             |
 
 ### What is already handled
 
@@ -129,4 +134,4 @@ These are not the website, and they will sink it if ignored.
   than an email that is.
 - **Google Business Profile** needs a phone number and is a significant source
   for local and AI-assistant answers. Create it with the business number — this
-  does not violate the rule, which governs what the *site* surfaces.
+  does not violate the rule, which governs what the _site_ surfaces.

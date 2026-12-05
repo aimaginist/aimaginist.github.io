@@ -1,6 +1,5 @@
 import { test, expect, GOTO } from "./fixtures";
 
-
 /**
  * §16 — the brief-form happy path. A silently failing brief form is the worst
  * possible failure on this site, so this covers the whole walk: each step, the
@@ -26,7 +25,7 @@ test.describe("Send a brief", () => {
 
   test("walks all five steps and gates on the required answers", async ({ page }) => {
     /* 1 — offer */
-    await page.getByRole("button", { name: /Brand films & campaigns/ }).click();
+    await page.getByRole("button", { name: /Brand films & ads/ }).click();
     await page.getByRole("button", { name: "Continue" }).click();
 
     /* 2 — the story is required, and short answers are rejected */
@@ -68,7 +67,7 @@ test.describe("Send a brief", () => {
   test("submits and lands on the confirmation", async ({ page }) => {
     test.skip(!hasDb, "Submitting needs DATABASE_URL");
 
-    await page.getByRole("button", { name: /Brand films & campaigns/ }).click();
+    await page.getByRole("button", { name: /Brand films & ads/ }).click();
     await page.getByRole("button", { name: "Continue" }).click();
     await page
       .getByLabel(/who is the brand/i)
@@ -82,12 +81,14 @@ test.describe("Send a brief", () => {
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: /send brief/i }).click();
 
-    await expect(page.getByRole("heading", { name: /we have it/i })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: /we have it/i })).toBeVisible({
+      timeout: 15000,
+    });
     await expect(page.getByRole("link", { name: /continue on whatsapp/i })).toBeVisible();
   });
 
   test("a draft survives a reload", async ({ page }) => {
-    await page.getByRole("button", { name: /Content engines/ }).click();
+    await page.getByRole("button", { name: /Music videos/ }).click();
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel(/project name/i).fill("Monsoon launch film");
     await page.reload({ waitUntil: "domcontentloaded" });

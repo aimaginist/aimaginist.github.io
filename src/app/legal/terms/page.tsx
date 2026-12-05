@@ -18,10 +18,10 @@ export default function TermsPage() {
   return (
     <div className="shell prose-editorial max-w-[52rem] pt-[9.5rem] pb-[clamp(4rem,8vw,7rem)]">
       <p className="label-mono text-ink-3">Legal</p>
-      <h1 className="mt-5 font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.04] font-light tracking-[-0.03em]">
+      <h1 className="font-display mt-5 text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.04] font-light tracking-[-0.03em]">
         Terms
       </h1>
-      <p className="label-mono mt-4 text-ink-3">Last updated 30 August 2026</p>
+      <p className="label-mono text-ink-3 mt-4">Last updated 5 December 2026</p>
 
       <p>
         These are the terms we work under. They are also the answers to the questions that decide
@@ -36,8 +36,8 @@ export default function TermsPage() {
       <h2>Who owns the output</h2>
       <p>
         On final payment, we assign to you all rights in the final delivered work — the films, the
-        characters we designed for you, and the canon documents behind them. In writing, without
-        you having to ask.
+        characters we designed for you, and the canon documents behind them. In writing, without you
+        having to ask.
       </p>
       <p>We retain:</p>
       <ul>
@@ -128,8 +128,8 @@ export default function TermsPage() {
 
       <h2>Contact</h2>
       <p>
-        For anything commercial, message us on WhatsApp — that is how we work. For legal notices,
-        which need a written address, use <a href={`mailto:${site.legalEmail}`}>{site.legalEmail}</a>.
+        For anything commercial, message us on WhatsApp or email{" "}
+        <a href={`mailto:${site.email}`}>{site.email}</a>. Legal notices go to the same address.
       </p>
       <p>
         See also our <Link href="/legal/privacy">privacy policy</Link>.

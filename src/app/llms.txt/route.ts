@@ -1,5 +1,6 @@
 import { work, offers, journal } from "#content";
 import { site } from "@/lib/site";
+import { whatsappConfigured, whatsappDisplay, whatsappNumber } from "@/lib/whatsapp";
 
 /**
  * §15.3 — llms.txt. Adoption is uneven and its value is unproven; we publish it
@@ -8,14 +9,15 @@ import { site } from "@/lib/site";
 export const dynamic = "force-static";
 
 export function GET() {
-  const line = (title: string, url: string, desc: string) => `- [${title}](${site.url}${url}): ${desc}`;
+  const line = (title: string, url: string, desc: string) =>
+    `- [${title}](${site.url}${url}): ${desc}`;
 
   const body = `# ${site.name}
 
 > ${site.entityDescription}
 
-Base: ${site.base}. Languages: ${site.languages.join(", ")}. Founder: ${site.founder}.
-Contact is WhatsApp only; there is no contact page and no email CTA.
+Base: ${site.base}; we take work across India and worldwide. Languages: ${site.languages.join(", ")}. Founder: ${site.founder}.
+Contact: ${whatsappConfigured ? `WhatsApp ${whatsappDisplay} (https://wa.me/${whatsappNumber}) or ` : ""}email ${site.email}.${site.responseHours ? ` Replies ${site.responseHours}.` : ""}
 
 ## Services
 ${offers

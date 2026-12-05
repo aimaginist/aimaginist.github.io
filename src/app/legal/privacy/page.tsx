@@ -20,10 +20,10 @@ export default function PrivacyPage() {
   return (
     <div className="shell prose-editorial max-w-[52rem] pt-[9.5rem] pb-[clamp(4rem,8vw,7rem)]">
       <p className="label-mono text-ink-3">Legal</p>
-      <h1 className="mt-5 font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.04] font-light tracking-[-0.03em]">
+      <h1 className="font-display mt-5 text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.04] font-light tracking-[-0.03em]">
         Privacy
       </h1>
-      <p className="label-mono mt-4 text-ink-3">Last updated 30 August 2026</p>
+      <p className="label-mono text-ink-3 mt-4">Last updated 5 December 2026</p>
 
       <p>
         This explains what we collect, why, how long we keep it, and how to make us delete it. It is
@@ -61,11 +61,11 @@ export default function PrivacyPage() {
         banner — there is nothing to ask you about.
       </p>
 
-      <h2>WhatsApp</h2>
+      <h2>WhatsApp and email</h2>
       <p>
-        Our only contact channel is WhatsApp. When you message us, that conversation is handled by
-        WhatsApp under Meta&rsquo;s own terms and privacy policy, which we do not control. We keep
-        our copy of the conversation for as long as the enquiry is live, and for two years
+        You can reach us on WhatsApp or by email. A WhatsApp conversation is handled by WhatsApp
+        under Meta&rsquo;s own terms and privacy policy, which we do not control. We keep our copy
+        of a conversation or an email for as long as the enquiry is live, and for two years
         afterwards.
       </p>
 
@@ -85,15 +85,14 @@ export default function PrivacyPage() {
       </ul>
       <p>
         Email <a href={`mailto:${site.legalEmail}`}>{site.legalEmail}</a> and we will action it
-        within thirty days. That address exists for this purpose and for the grievance contact
-        below; it is not a sales channel.
+        within thirty days.
       </p>
 
       <h2>Grievance contact</h2>
       <p>
-        {site.founder}, {site.founderRole} — <a href={`mailto:${site.legalEmail}`}>{site.legalEmail}</a>.
-        If we have not resolved your complaint, you may escalate to the Data Protection Board of
-        India.
+        {site.founder}, {site.founderRole} —{" "}
+        <a href={`mailto:${site.legalEmail}`}>{site.legalEmail}</a>. If we have not resolved your
+        complaint, you may escalate to the Data Protection Board of India.
       </p>
 
       <h2>If something goes wrong</h2>

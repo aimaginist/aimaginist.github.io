@@ -1,7 +1,9 @@
 /**
- * §10 — HARD REQUIREMENT. WhatsApp is the only communication channel the
- * site surfaces. No mailto, no contact form that emails us, no Calendly,
- * no chat widget, no phone-dial links.
+ * §10 — WhatsApp is the main channel the site surfaces. Since 5 Dec 2026
+ * the founder also takes briefs by email (`site.email`, links built in
+ * `src/lib/email.ts`), offered beside the WhatsApp CTA, never instead of it.
+ * Still no contact form that emails us, no Calendly, no chat widget, no
+ * phone-dial links.
  *
  * The number lives here once and nowhere else. Every CTA on the site builds
  * its link through `waLink()` so the prefill always carries the surface it

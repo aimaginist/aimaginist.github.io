@@ -30,9 +30,14 @@ list.**
 
 ## The wedge (§3)
 
-Regional brands and agencies in Kerala and Tamil Nadu, plus brands targeting the
-Gulf Malayali diaspora, plus regional IP owners. Serve national brands and
-white-label agency work; do not contort the site for OTT or government.
+Brands, agencies and IP owners anywhere in India and worldwide (founder,
+5 Dec 2026), with Tamil, Malayalam and English work as the strength, plus brands
+targeting the Gulf diaspora. Serve national brands and white-label agency work;
+do not contort the site for OTT or government.
+
+No location claim (founder, 5 Dec 2026): never call the studio Kerala-based or
+Tamil Nadu-based. `site.base` is "India"; the copy says "working across India
+and worldwide".
 
 ---
 
@@ -86,15 +91,24 @@ visual language per page.
 
 ## Hard rules
 
-### WhatsApp only (§10)
+### WhatsApp first, email second (§10, changed by the founder 5 Dec 2026)
 
-No `mailto:`, no contact form that emails, no Calendly, no chat widget, no
-phone-dial link, no `/contact` page. The number lives in **one place**:
-`src/lib/whatsapp.ts`, from `NEXT_PUBLIC_WHATSAPP_NUMBER`. Every CTA goes
-through `waLink(surface, subject)` so the prefill carries its source.
+WhatsApp stays the main CTA. Briefs are also taken by email at
+`hello@aimaginist.in` (`site.email`). Email appears as `EmailCta` or a plain
+mailto beside the WhatsApp CTA (footer, `/start`, the home close), always with
+the address printed as selectable text, and never replaces the WhatsApp button.
+Every mailto is built by `emailHref()` in `src/lib/email.ts`.
 
-`hello@aimaginist.in` appears **only** in privacy and terms, where a written
-contact address is legally required.
+Still no contact form that emails, no Calendly, no chat widget, no phone-dial
+link, no `/contact` page. The number lives in **one place**:
+`src/lib/whatsapp.ts`, from `NEXT_PUBLIC_WHATSAPP_NUMBER` (`919385389220`
+since 5 Dec 2026). Every CTA goes through `waLink(surface, subject)` so the
+prefill carries its source. Reply hours: `NEXT_PUBLIC_RESPONSE_HOURS` =
+`9 AM–9 PM IST, every day`.
+
+Instagram (founder, 5 Dec 2026): `@noolfilms` (films, micro-drama-style reels,
+motion graphics), `@aruntamilpattu` (Tamil Pattu music videos) and
+`@kuttappan.official`, all three in `site.socials` and the footer.
 
 ### Discovery (§15)
 

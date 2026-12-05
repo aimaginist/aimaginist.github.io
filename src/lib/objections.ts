@@ -1,3 +1,5 @@
+import { site } from "@/lib/site";
+
 /**
  * §6 — THE OBJECTION STACK. HARD REQUIREMENT.
  *
@@ -92,13 +94,15 @@ export function objectionsById(ids: string[]) {
     .filter((o): o is Objection => Boolean(o));
 }
 
-/** §10 — the four-step process, published so "WhatsApp only" reads as a
- *  choice rather than as a guy with a phone. */
+/** §10 — the four-step process, published so a WhatsApp-first studio reads
+ *  as a choice rather than as a guy with a phone. */
 export const process = [
   {
     step: "01",
     title: "You message us",
-    body: "One tap on WhatsApp, or a brief through this site. We reply within our stated hours.",
+    body: `One tap on WhatsApp, or an email to ${site.email}. ${
+      site.responseHours ? `We reply ${site.responseHours}.` : "We reply within our working hours."
+    }`,
   },
   {
     step: "02",

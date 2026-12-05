@@ -1,67 +1,92 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { grades, defaultGradeIndex } from "@/lib/grades";
-import { WhatsAppCta, WhatsAppHelper } from "@/components/site/whatsapp-cta";
+import { films } from "@/lib/reel";
+import { WhatsAppCta } from "@/components/site/whatsapp-cta";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics";
 
 /**
- * §11 — THE HERO. The one place boldness is spent.
+ * §11 — THE HERO. The first thing a buyer sees is the work, playing.
  *
- * The rules this is built against, in order of how easy they are to break:
- *  · The <h1> is real text in the initial HTML. It is not injected, not SVG,
- *    and it carries the positioning sentence rather than a mood line.
- *  · LCP is the poster <Image priority>. The video fades in over it once it
- *    can actually play, so the animation is never the LCP element.
- *  · The intro runs once per session; a returning visitor gets the settled
- *    composition immediately.
- *  · prefers-reduced-motion gets the final composition as a still, with the
- *    same information — the grade rail and the strip still work, they just
- *    do not animate.
- *  · Nothing here traps the scroll. Scroll on second one and it resolves.
- *  · No sound, ever, on load.
+ * Five published films, one after another, from a single reel: three Tamil
+ * music videos, a Tamil sci-fi series and a Malayalam animated series. The
+ * words stay out of the way: one headline, one line of what we make, two
+ * buttons, and an index that names each film as it plays (click to seek).
  *
- * What makes this ours rather than the reference's: the grade rail. Six named
- * grades are the strongest raw material in the brand, and here a buyer feels
- * them on our own footage instead of reading their names in a caption.
+ * The rules this is built against:
+ *  · The <h1> is real text in the initial HTML, never baked into the video.
+ *    The reel carries no type at all; the page sets every word.
+ *  · LCP is the poster (art-directed: a portrait frame for phones). The video
+ *    fades in over it once it can play, so the video is never the LCP.
+ *  · The reel loads after idle: AV1 where the browser decodes it, H.264
+ *    elsewhere, a 720×1280 cut on portrait screens. Nothing loads under
+ *    reduced motion or Save-Data; those visitors get the poster and an index
+ *    that swaps in each film's still.
+ *  · It pauses off-screen, and a visible pause control stops it for good
+ *    (WCAG 2.2.2: anything that moves for more than five seconds).
+ *  · The intro runs once per session. Nothing traps the scroll. No sound.
  */
 
 const SESSION_KEY = "aim.hero.played";
+const PORTRAIT = "(max-aspect-ratio: 4/5)";
+const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function chapterAt(t: number) {
+  for (let i = films.length - 1; i >= 0; i -= 1) if (t >= films[i].start) return i;
+  return 0;
+}
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
+  const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const activeRef = useRef(0);
+  const userPaused = useRef(false);
 
-  const [grade, setGrade] = useState(defaultGradeIndex);
+  const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
-  const [scrubbing, setScrubbing] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [hintGone, setHintGone] = useState(false);
-  const [duration, setDuration] = useState(11);
+  const [paused, setPaused] = useState(false);
 
-  const g = grades[grade];
+  const film = films[active];
 
-  /* ── the plate ─────────────────────────────────────────────────────
-     Loaded after paint, and at 720p on narrow screens. §12 assumes Indian
-     4G rather than fibre, so the phone never pulls the 2 MB cut.          */
+  const posterPhone = getImageProps({
+    src: "/media/hero-reel-poster-m.jpg",
+    alt: "",
+    width: 720,
+    height: 1280,
+    sizes: "100vw",
+  }).props;
+  const posterWide = getImageProps({
+    src: "/media/hero-reel-poster.jpg",
+    alt: "",
+    width: 1920,
+    height: 1080,
+    sizes: "100vw",
+  }).props;
+
+  /* ── the reel ──────────────────────────────────────────────────────── */
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
 
-    const small = window.matchMedia("(max-width: 820px)").matches;
     const load = () => {
-      v.src = small ? "/media/hero-plate-sm.mp4" : "/media/hero-plate.mp4";
+      const base = window.matchMedia(PORTRAIT).matches ? "/media/hero-reel-m" : "/media/hero-reel";
+      const av1 = v.canPlayType(AV1) === "probably";
+      v.src = `${base}${av1 ? ".av1" : ""}.mp4`;
       v.load();
       v.play().catch(() => {
-        /* autoplay refused — the poster is already the composition */
+        /* autoplay refused — the poster is already a frame of the reel */
       });
     };
     const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 400));
@@ -70,6 +95,68 @@ export function Hero() {
       if (window.cancelIdleCallback) window.cancelIdleCallback(id as number);
     };
   }, []);
+
+  /* The index and its progress bars follow the playhead. Progress is written
+     to the DOM directly so the hero does not re-render sixty times a second. */
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !ready) return;
+    let raf = 0;
+    const tick = () => {
+      const t = v.currentTime;
+      const i = chapterAt(t);
+      if (i !== activeRef.current) {
+        activeRef.current = i;
+        setActive(i);
+      }
+      films.forEach((f, k) => {
+        const el = barRefs.current[k];
+        if (!el) return;
+        const p = k < i ? 1 : k > i ? 0 : (t - f.start) / (f.end - f.start);
+        el.style.transform = `scaleX(${Math.min(1, Math.max(0, p))})`;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ready]);
+
+  /* Off-screen, the reel stops decoding. */
+  useEffect(() => {
+    const v = videoRef.current;
+    const el = root.current;
+    if (!v || !el || !ready) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) v.pause();
+      else if (!userPaused.current) v.play().catch(() => {});
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ready]);
+
+  const goTo = (i: number) => {
+    track("reel_chapter", { film: films[i].id });
+    activeRef.current = i;
+    setActive(i);
+    const v = videoRef.current;
+    if (!v || !ready) return;
+    v.currentTime = films[i].start + 0.01;
+    if (!userPaused.current) v.play().catch(() => {});
+  };
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      userPaused.current = false;
+      setPaused(false);
+      v.play().catch(() => {});
+    } else {
+      userPaused.current = true;
+      setPaused(true);
+      v.pause();
+    }
+  };
 
   /* ── the intro ─────────────────────────────────────────────────────── */
   useGSAP(
@@ -83,17 +170,16 @@ export function Hero() {
         const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
         tl.from(".hero-line > span", {
           yPercent: 106,
-          duration: 0.95,
-          stagger: 0.085,
-          delay: 0.12,
+          duration: 1,
+          stagger: 0.12,
+          delay: 0.15,
         })
           .from(".hero-fade", { opacity: 0, y: 14, duration: 0.7, stagger: 0.09 }, "-=0.55")
-          .from(".hero-rail-item", { opacity: 0, x: 12, duration: 0.5, stagger: 0.045 }, "-=0.5");
+          .from(".hero-seg", { opacity: 0, y: 8, duration: 0.5, stagger: 0.06 }, "-=0.45");
         return () => tl.kill();
       });
 
-      /* The headline drifts up as you leave. Scrubbed, never pinned —
-         §11 forbids scroll-jacking and this must feel tied to the bar. */
+      /* The headline drifts up as you leave. Scrubbed, never pinned. */
       mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
         const t = gsap.to(headRef.current, {
           yPercent: -14,
@@ -114,67 +200,36 @@ export function Hero() {
     { scope: root },
   );
 
-  /* ── the shuttle ───────────────────────────────────────────────────── */
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    let raf = 0;
-    const tick = () => {
-      if (v.duration) setProgress(v.currentTime / v.duration);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [ready]);
-
-  const seek = (clientX: number) => {
-    const el = trackRef.current;
-    const v = videoRef.current;
-    if (!el || !v || !v.duration) return;
-    const r = el.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-    v.currentTime = p * v.duration;
-    setProgress(p);
-  };
-
-  const onDown = (e: React.PointerEvent) => {
-    setScrubbing(true);
-    setHintGone(true);
-    videoRef.current?.pause();
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-    seek(e.clientX);
-  };
-  const onMove = (e: React.PointerEvent) => scrubbing && seek(e.clientX);
-  const onUp = () => {
-    if (!scrubbing) return;
-    setScrubbing(false);
-    videoRef.current?.play().catch(() => {});
-  };
-
-  const timecode = (p: number) => {
-    const t = p * duration;
-    const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
-    return `00:00:${pad(t % 60)}:${pad((t % 1) * 24)}`;
-  };
-
   return (
     <section
       ref={root}
       data-plate-hero
-      aria-label="AImaginist Studio"
-      className="plate-scrim relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-plate"
+      aria-label="AImaginist Studio — five of our films"
+      className="plate-scrim bg-plate relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden"
     >
-      {/* LCP. A static, immediately-decodable frame — never the animation. */}
-      <Image
-        src="/media/hero-poster.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        quality={72}
-        className="object-cover"
-        style={{ filter: g.filter }}
-      />
+      {/* LCP. A frame of the reel itself, so the hand-over to video is invisible. */}
+      <picture>
+        <source media={PORTRAIT} srcSet={posterPhone.srcSet ?? posterPhone.src} />
+        <img
+          {...posterWide}
+          alt=""
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
+        />
+      </picture>
+      {/* Without the reel (reduced motion, Save-Data), the index swaps stills. */}
+      {!ready && active > 0 ? (
+        <Image
+          key={film.id}
+          src={film.still}
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover motion-safe:animate-[fade-in_600ms_ease-out]"
+        />
+      ) : null}
       <video
         ref={videoRef}
         muted
@@ -184,126 +239,105 @@ export function Hero() {
         aria-hidden="true"
         tabIndex={-1}
         onCanPlay={() => setReady(true)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 11)}
-        className="absolute inset-0 size-full object-cover transition-[opacity,filter] duration-700 ease-[var(--ease-out-quart)]"
-        style={{ filter: g.filter, opacity: ready ? 1 : 0 }}
-      />
-      {/* The grade's tint. Soft-light so it colours the plate rather than veiling it. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 mix-blend-soft-light transition-[background-color] duration-700 ease-[var(--ease-out-quart)]"
-        style={{ backgroundColor: g.tint }}
+        className="absolute inset-0 size-full object-cover transition-opacity duration-700 ease-[var(--ease-out-quart)]"
+        style={{ opacity: ready ? 1 : 0 }}
       />
 
-      <div className="shell relative z-10 grid gap-10 pt-28 pb-[7.5rem] text-ink-inv lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
-        <div ref={headRef}>
-          <h1 className="max-w-[15ch] font-display text-[clamp(2.375rem,6.4vw,6rem)] leading-[0.99] font-light tracking-[-0.035em]">
-            {["Story-led film,", "held to a", "series standard."].map((line) => (
-              <span key={line} className="hero-line block overflow-hidden pb-[0.06em]">
+      <div className="shell text-ink-inv relative z-10 pt-28 pb-10 md:pb-12">
+        <div ref={headRef} className="max-w-[58rem]">
+          <h1 className="font-display text-[clamp(3rem,13.5vw,5rem)] leading-[0.96] font-light tracking-[-0.04em] md:text-[clamp(4rem,6.6vw,6.25rem)]">
+            {["Cinema,", "made with AI."].map((line) => (
+              <span key={line} className="hero-line block overflow-hidden pb-[0.07em]">
                 <span className="block">{line}</span>
               </span>
             ))}
           </h1>
 
-          <p className="hero-fade mt-6 max-w-[46ch] text-[clamp(0.9375rem,1.35vw,1.0625rem)] leading-[1.58] text-ink-inv-2">
-            A Kerala-based animation and film studio. Malayalam, Tamil and English — character
-            canon locked, colour graded and mixed to broadcast spec.
+          <p className="hero-fade text-ink-inv-2 mt-5 text-[clamp(1rem,1.5vw,1.25rem)] leading-[1.45]">
+            Music videos, micro-dramas, series and ads.
           </p>
 
           <div className="hero-fade mt-8 flex flex-wrap gap-2.5">
             <WhatsAppCta surface="hero" size="lg" fallbackVariant="solidInv" />
-            <Link
-              href="/work"
-              className={cn(buttonVariants({ variant: "onPlate", size: "lg" }))}
-            >
-              See the work
+            <Link href="#films" className={cn(buttonVariants({ variant: "onPlate", size: "lg" }))}>
+              Watch the films
             </Link>
           </div>
-          <WhatsAppHelper className="hero-fade mt-4 !text-ink-inv-3" />
-        </div>
-
-        {/* The grade rail. Our colour system, applied to our own plate, live. */}
-        <div className="min-w-0 lg:w-[13.5rem]">
-          <p className="hero-fade label-mono mb-3 text-ink-inv-3">Grade · applied live</p>
-          <ul className="flex flex-wrap gap-x-1 gap-y-px lg:block">
-            {grades.map((item, i) => (
-              <li key={item.id} className="hero-rail-item">
-                <button
-                  type="button"
-                  aria-pressed={i === grade}
-                  title={item.note}
-                  onClick={() => {
-                    setGrade(i);
-                    track("grade_changed", { grade: item.id, surface: "hero" });
-                  }}
-                  className={cn(
-                    "flex w-full items-center gap-2.5 border px-2.5 py-2 text-left transition-colors duration-300",
-                    i === grade
-                      ? "border-[rgb(251_250_247/0.6)] bg-[rgb(251_250_247/0.14)]"
-                      : "border-transparent hover:bg-[rgb(251_250_247/0.1)]",
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-3 shrink-0 border border-black/30"
-                    style={{ backgroundColor: item.swatch }}
-                  />
-                  <span className="label-mono !tracking-[0.07em] text-ink-inv">{item.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
 
-      {/* The shuttle. A real film strip: one tick a frame, a tall tick a second. */}
-      <div className="shell relative z-10 flex items-center gap-4 pb-6 text-ink-inv">
-        <span className="label-mono hidden tabular-nums text-ink-inv-3 sm:block">
-          {timecode(progress)}
-        </span>
-        <div
-          ref={trackRef}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          role="slider"
-          tabIndex={0}
-          aria-label="Shuttle the hero footage"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-          onKeyDown={(e) => {
-            const v = videoRef.current;
-            if (!v?.duration) return;
-            if (e.key === "ArrowRight") v.currentTime = Math.min(v.duration, v.currentTime + 0.5);
-            if (e.key === "ArrowLeft") v.currentTime = Math.max(0, v.currentTime - 0.5);
-          }}
-          className="relative h-9 flex-1 cursor-ew-resize touch-none"
-        >
-          <div aria-hidden="true" className="absolute inset-0 flex items-center gap-[3px] overflow-hidden">
-            {Array.from({ length: 132 }, (_, i) => (
-              <i
-                key={i}
-                className="block flex-1 bg-[rgb(251_250_247/0.3)]"
-                style={{ height: i % 24 === 0 ? 22 : 10 }}
-              />
-            ))}
-          </div>
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-0 w-0.5 bg-naadan shadow-[0_0_0_3px_rgba(201,134,43,0.24)]"
-            style={{ left: `${progress * 100}%` }}
-          />
+      {/* ── The index: one segment per film, in play order. ───────────── */}
+      <div className="shell text-ink-inv relative z-10 pb-6">
+        {/* Phone: the film now playing, in one line. */}
+        <div className="hero-fade mb-3 flex items-end justify-between gap-4 md:hidden">
+          <p className="min-w-0">
+            <span className="label-mono text-ink-inv-3">
+              {pad(active + 1)} / {pad(films.length)} · {film.kind}
+            </span>
+            <span className="font-display mt-1 block truncate text-[1.0625rem] font-medium">
+              {film.title}
+            </span>
+          </p>
+          <Link
+            href={film.href}
+            className="label-mono text-ink-inv decoration-naadan shrink-0 underline underline-offset-4"
+          >
+            The film →
+          </Link>
         </div>
-        <span
-          className={cn(
-            "label-mono hidden text-ink-inv-3 transition-opacity duration-500 md:block",
-            hintGone && "opacity-0",
-          )}
-        >
-          Drag to shuttle
-        </span>
+
+        <div className="flex items-start gap-3 md:gap-5">
+          <button
+            type="button"
+            onClick={togglePlay}
+            disabled={!ready}
+            aria-label={paused ? "Play the reel" : "Pause the reel"}
+            className="hero-fade text-ink-inv mt-[-0.4rem] grid size-8 shrink-0 place-items-center border border-[rgb(251_250_247/0.35)] transition-colors hover:bg-[rgb(251_250_247/0.14)] disabled:opacity-40"
+          >
+            {paused ? (
+              <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2.5 fill-current">
+                <path d="M2 1l7 4-7 4z" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2.5 fill-current">
+                <path d="M2 1h2v8H2zM6 1h2v8H6z" />
+              </svg>
+            )}
+          </button>
+
+          <ol className="grid flex-1 grid-cols-5 gap-1.5 md:gap-4">
+            {films.map((f, i) => (
+              <li key={f.id} className="hero-seg min-w-0">
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Play ${f.title}, ${f.kind}`}
+                  aria-current={i === active ? "true" : undefined}
+                  className={cn(
+                    "group block w-full text-left transition-opacity duration-500",
+                    i === active ? "opacity-100" : "opacity-55 hover:opacity-95",
+                  )}
+                >
+                  <span className="relative block h-[2px] overflow-hidden bg-[rgb(251_250_247/0.28)]">
+                    <span
+                      ref={(el) => {
+                        barRefs.current[i] = el;
+                      }}
+                      className="bg-ink-inv absolute inset-0 origin-left"
+                      style={{ transform: `scaleX(${i < active ? 1 : 0})` }}
+                    />
+                  </span>
+                  <span className="mt-3 hidden items-baseline gap-2.5 md:flex">
+                    <span className="label-mono text-ink-inv-3 tabular-nums">{pad(i + 1)}</span>
+                    <span className="font-display truncate text-[clamp(0.875rem,1.15vw,1rem)] font-medium tracking-[-0.01em]">
+                      {f.short ?? f.title}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
